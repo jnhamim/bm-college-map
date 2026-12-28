@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <style>
 :root{--ink:#17302b;--mute:#5a6d68;--line:#d7dfdc;--paper:#fff;--brand:#0b5d4e;--brand-soft:#e3f0ec;--route:#1d4ed8;--warn:#b42318}
+.busy .leaflet-build-pane{opacity:.45}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;color:var(--ink);font-size:16px;line-height:1.5;overflow:hidden}
@@ -76,7 +77,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-weight:400}
 .h.sel:before{background:#c2410c}
 .h.mv:before{content:"✥";width:34px;height:34px;display:grid;place-items:center;background:#c2410c;color:#fff;border-color:#fff;font-size:20px;line-height:1}
 textarea.f{height:auto;padding:8px 10px;line-height:1.5}
-.door{border-top:1px solid var(--line);padding:4px 0 10px}
+#sheet .door{border-top:1px solid var(--line);padding:4px 0 10px}
 .door .row{margin:8px 0 0}
 #bar{display:none;align-items:center;justify-content:space-between;gap:8px;background:#c2410c;color:#fff;border-radius:12px;padding:6px 8px 6px 14px;margin-bottom:8px;font-weight:600}
 #bar button{border:0;border-radius:8px;background:#fff;color:#7c2a08;padding:5px 12px;font-weight:600}
@@ -106,7 +107,7 @@ textarea.f{height:auto;padding:8px 10px;line-height:1.5}
 <script>
 /* ========== ম্যাপের শুরুর তথ্য ==========
    আসল তথ্য থাকে map-data.json ফাইলে। সেটি না পেলে নিচেরটি দেখায়। */
-const DEFAULT={"version":2,
+const DEFAULT={"version":2,"stamp":1798459934847,
 "campus":[[22.712851,90.353794],[22.712755,90.354427],[22.712681,90.355013],[22.71258,90.355692],[22.712424,90.356514],[22.712292,90.357124],[22.712143,90.357958],[22.711761,90.357861],[22.71139,90.35778],[22.710594,90.357769],[22.710011,90.357746],[22.710159,90.356768],[22.709798,90.356739],[22.709878,90.354909],[22.709875,90.354905],[22.709718,90.354899],[22.709713,90.354324],[22.709039,90.354278],[22.709045,90.353898],[22.709161,90.353041],[22.709496,90.353064],[22.709517,90.352632],[22.710262,90.352781],[22.710686,90.352988],[22.711005,90.353023],[22.711471,90.353011],[22.711456,90.353523],[22.712532,90.353575],[22.712522,90.353748]],
 "roads":[
 {"name":"বি. এম. কলেজ রোড","type":"public","pts":[[22.713456,90.351182],[22.713259,90.351723],[22.713164,90.352758],[22.713036,90.353449],[22.712824,90.354461],[22.71266,90.355692],[22.712345,90.357124],[22.712159,90.358016],[22.712,90.359195],[22.711735,90.360317]]},
@@ -121,7 +122,7 @@ const DEFAULT={"version":2,
 {"name":"পশ্চিম মাঠের চারপাশের রোড","type":"main","pts":[[22.711819,90.354378],[22.711758,90.354839],[22.711702,90.355086],[22.71166,90.355106],[22.711267,90.35506],[22.711058,90.355028],[22.710689,90.354985],[22.710623,90.354956],[22.710599,90.354899],[22.710684,90.354275]]},
 {"name":"পশ্চিম পুকুরের দক্ষিণের রোড","type":"main","pts":[[22.710573,90.354257],[22.710695,90.353179]]},
 {"name":"গেট ৩-এর রোড","type":"main","pts":[[22.712489,90.356524],[22.712422,90.356512],[22.711722,90.356374]]},
-{"name":"গেট ৪-এর রোড","type":"main","pts":[[22.712366,90.357142],[22.71229,90.357125],[22.711661,90.356978]]},
+{"name":"ফাস্ট গেট","type":"main","pts":[[22.712366,90.357142],[22.71229,90.357125],[22.711661,90.356978]]},
 {"name":"বিজ্ঞান ভবনের রোড","type":"main","pts":[[22.711836,90.357022],[22.711754,90.357496],[22.711841,90.357508]]},
 {"name":"মাঝের পুকুরের পশ্চিমের রোড","type":"main","pts":[[22.711888,90.355489],[22.711639,90.355449],[22.711055,90.355333],[22.710859,90.355324],[22.710819,90.355324],[22.710779,90.355393]]},
 {"name":"দক্ষিণের রোড","type":"main","pts":[[22.710779,90.355393],[22.710681,90.35606],[22.710527,90.356774],[22.710347,90.357642]]},
@@ -141,61 +142,76 @@ const DEFAULT={"version":2,
 {"name":"পশ্চিম মাঠ","cat":"field","pts":[[22.711678,90.354448],[22.711623,90.354983],[22.710772,90.354873],[22.710827,90.354338]]},
 {"name":"পূর্ব মাঠ","cat":"field","pts":[[22.711686,90.356336],[22.711713,90.356388],[22.711575,90.357004],[22.710578,90.356774],[22.710724,90.356118]]},
 {"name":"বাগান","cat":"garden","pts":[[22.712414,90.356538],[22.7123,90.357105],[22.711844,90.357013],[22.711958,90.356446]]},
-{"name":"গেটের পাশের বাগান","cat":"garden","pts":[[22.712747,90.354488],[22.712668,90.354985],[22.712572,90.354965],[22.712673,90.354476]],"short":"বাগান"},
+{"name":"গেটের পাশের বাগান","cat":"garden","short":"বাগান","pts":[[22.712747,90.354488],[22.712668,90.354985],[22.712572,90.354965],[22.712673,90.354476]]},
 {"name":"কেন্দ্রীয় জামে মসজিদ","cat":"mosque","pts":[[22.712758,90.354157],[22.712723,90.354416],[22.712506,90.354384],[22.712556,90.354045],[22.712625,90.354056],[22.712617,90.354137]]},
-{"name":"লাইব্রেরি ভবন","cat":"library","pts":[[22.712522,90.354051],[22.712474,90.354364],[22.712238,90.354324],[22.712288,90.35401]]},
+{"name":"শহীদ মোহাম্মদ তহিদুল ইসলাম লাইব্রেরি ভবন","cat":"library","pts":[[22.712522,90.354051],[22.712474,90.354364],[22.712238,90.354324],[22.712288,90.35401]],"short":"লাইব্রেরী ভবন","info":"নিচতলা: রিডিং রুম\n২য় তলা: মহাত্মা অশ্বিনী কুমার মিউজিয়াম, শিক্ষক মিলনায়তন, সাইবার সেন্টার।"},
 {"name":"কলা ভবন ৩","cat":"building","pts":[[22.712442,90.353656],[22.712434,90.353774],[22.712116,90.35374],[22.712127,90.353628]]},
 {"name":"বাকসু ভবন","cat":"org","pts":[[22.712063,90.353596],[22.712063,90.353717],[22.711957,90.353717],[22.711957,90.353596]]},
 {"name":"কলা ভবন ১","cat":"building","pts":[[22.712174,90.353924],[22.712111,90.354309],[22.712007,90.354289],[22.712074,90.353904]]},
 {"name":"প্রশাসনিক ভবন","cat":"admin","pts":[[22.712572,90.354525],[22.712501,90.354937],[22.712373,90.354908],[22.712448,90.354499]]},
-{"name":"বীরশ্রেষ্ঠ ক্যাপ্টেন মহিউদ্দিন জাহাঙ্গীর অডিটোরিয়াম","cat":"culture","pts":[[22.712453,90.355034],[22.712424,90.355204],[22.712368,90.355193],[22.71236,90.355221],[22.712068,90.355161],[22.712103,90.354942],[22.712402,90.355],[22.7124,90.355023]],"short":"অডিটোরিয়াম"},
+{"name":"সংগঠন","cat":"culture","short":"সংগঠন","pts":[[22.712084,90.355058],[22.712103,90.354942],[22.712145,90.35495],[22.712126,90.355063]],"doors":[{"name":"গেট ১","dept":"সংগঠন","at":[22.712094,90.354994]}]},
+{"name":"সংগঠন ২","cat":"culture","pts":[[22.712126,90.355063],[22.712109,90.355169],[22.712068,90.355161],[22.712084,90.355058]]},
+{"name":"বীরশ্রেষ্ঠ ক্যাপ্টেন মহিউদ্দিন জাহাঙ্গীর অডিটোরিয়াম","cat":"org","pts":[[22.712145,90.35495],[22.712402,90.355],[22.7124,90.355023],[22.712453,90.355034],[22.712424,90.355204],[22.712368,90.355193],[22.71236,90.355221],[22.712109,90.355169]],"short":"অডিটোরিয়াম"},
 {"name":"কলা ভবন ২","cat":"building","pts":[[22.711999,90.354485],[22.71193,90.354833],[22.711792,90.354804],[22.711806,90.354738],[22.71184,90.354747],[22.711885,90.354508],[22.711845,90.354499],[22.711856,90.35445]]},
 {"name":"ক্যাফে জীবনানন্দ","cat":"canteen","pts":[[22.711941,90.354939],[22.711909,90.355126],[22.711755,90.355095],[22.71179,90.354911]]},
 {"name":"ব্যবসায় প্রশাসন ভবন","cat":"building","pts":[[22.711615,90.355129],[22.711607,90.355233],[22.711145,90.355193],[22.711156,90.355086]]},
 {"name":"কলা ভবন ৪","cat":"building","pts":[[22.711145,90.355086],[22.711137,90.355193],[22.710681,90.355143],[22.710692,90.355037]]},
-{"name":"উচ্চ মাধ্যমিক ভবন","cat":"building","pts":[[22.712441,90.356372],[22.71242,90.356466],[22.711992,90.356392],[22.712016,90.356279]]},
-{"name":"অশ্বিনী কুমার শিশু নিকেতন","cat":"building","pts":[[22.712053,90.35606],[22.712016,90.356233],[22.711867,90.35621],[22.711915,90.356031]],"short":"শিশু নিকেতন"},
+{"name":"উচ্চ মাধ্যমিক ভবন","cat":"building","pts":[[22.712441,90.356372],[22.71242,90.356466],[22.711992,90.356392],[22.712016,90.356279]],"doors":[{"name":"গেট ১","dept":"","at":[22.712211,90.35643]}]},
 {"name":"মূল ভবন","cat":"building","pts":[[22.711939,90.356438],[22.71182,90.356978],[22.711698,90.356947],[22.711725,90.356832],[22.711775,90.356843],[22.711839,90.356524],[22.711796,90.35651],[22.71182,90.356409]]},
 {"name":"কালীপ্রসন্ন হল","cat":"culture","pts":[[22.71225,90.357154],[22.712223,90.357275],[22.712181,90.357263],[22.71216,90.357321],[22.712003,90.357286],[22.712027,90.357165],[22.712011,90.35716],[22.712022,90.357096],[22.712101,90.357117],[22.712101,90.357125]]},
-{"name":"ব্রজমোহন থিয়েটার","cat":"culture","pts":[[22.712157,90.357321],[22.712149,90.357367],[22.712024,90.357338],[22.712032,90.357292]],"short":"থিয়েটার"},
-{"name":"রসায়ন ভবন","cat":"building","pts":[[22.712239,90.357419],[22.712122,90.357951],[22.711804,90.35787],[22.711921,90.357341]],"doors":[{"name":"ব্যাংকের গেট (অনুমান)","dept":"সোনালী ব্যাংক","at":[22.712222,90.357496]}]},
+{"name":"ব্রজমোহন থিয়েটার","cat":"culture","short":"থিয়েটার","pts":[[22.712157,90.357321],[22.712149,90.357367],[22.712024,90.357338],[22.712032,90.357292]]},
+{"name":"রসায়ন ভবন","cat":"building","doors":[{"name":"ব্যাংকের গেট (অনুমান)","dept":"সোনালী ব্যাংক","at":[22.712222,90.357496]}],"pts":[[22.712239,90.357419],[22.712122,90.357951],[22.711804,90.35787],[22.711921,90.357341]]},
 {"name":"রোভার ডেন","cat":"org","pts":[[22.711809,90.357045],[22.711762,90.357292],[22.711626,90.357258],[22.711674,90.357016]]},
 {"name":"বিজ্ঞান ভবন","cat":"building","pts":[[22.711809,90.357626],[22.711767,90.357818],[22.711746,90.357816],[22.711735,90.357873],[22.711661,90.357853],[22.711669,90.357793],[22.71156,90.357772],[22.711552,90.357818],[22.711462,90.357801],[22.71151,90.357548],[22.711571,90.357565],[22.711611,90.35737],[22.711709,90.35739],[22.711679,90.357568],[22.711735,90.357585],[22.711775,90.357571]]},
-{"name":"অচেনা ভবন ১","cat":"unknown","pts":[[22.71066,90.355433],[22.710639,90.35554],[22.710323,90.355497],[22.710339,90.355393]],"short":"১"},
-{"name":"অচেনা ভবন ২","cat":"unknown","pts":[[22.710726,90.355612],[22.710652,90.356055],[22.710567,90.35604],[22.710647,90.355606]],"short":"২"},
-{"name":"অচেনা ভবন ৩","cat":"unknown","pts":[[22.710636,90.356066],[22.710588,90.356339],[22.710514,90.356325],[22.710562,90.356052]],"short":"৩"},
-{"name":"অচেনা ভবন ৪","cat":"unknown","pts":[[22.710588,90.356354],[22.710535,90.356627],[22.710453,90.356613],[22.710509,90.356336]],"short":"৪"},
-{"name":"অচেনা ভবন ৫","cat":"unknown","pts":[[22.710464,90.35661],[22.710448,90.356696],[22.710259,90.356659],[22.710275,90.356584]],"short":"৫"},
-{"name":"অচেনা ভবন ৬","cat":"unknown","pts":[[22.710418,90.356702],[22.710397,90.356814],[22.710233,90.356779],[22.710254,90.35667]],"short":"৬"},
-{"name":"অচেনা ভবন ৭","cat":"unknown","pts":[[22.710479,90.356849],[22.710432,90.357082],[22.710365,90.357067],[22.710413,90.356834]],"short":"৭"},
-{"name":"অচেনা ভবন ৮","cat":"unknown","pts":[[22.710363,90.35684],[22.710283,90.35726],[22.710137,90.357228],[22.710217,90.356811]],"short":"৮"},
-{"name":"অচেনা ভবন ৯","cat":"unknown","pts":[[22.710339,90.3573],[22.710302,90.357478],[22.710172,90.357453],[22.710204,90.357274]],"short":"৯"},
-{"name":"অচেনা ভবন ১০","cat":"unknown","pts":[[22.710196,90.357254],[22.710164,90.357421],[22.710098,90.357409],[22.710129,90.357237]],"short":"১০"},
-{"name":"অচেনা ভবন ১১","cat":"unknown","pts":[[22.710453,90.355807],[22.710445,90.355873],[22.710304,90.355862],[22.710312,90.35579]],"short":"১১"},
-{"name":"অচেনা ভবন ১২","cat":"unknown","pts":[[22.710445,90.355888],[22.710429,90.356023],[22.71031,90.356009],[22.710328,90.35587]],"short":"১২"},
-{"name":"অচেনা ভবন ১৩","cat":"unknown","pts":[[22.710384,90.356152],[22.710365,90.356265],[22.710289,90.35625],[22.710304,90.356141]],"short":"১৩"},
-{"name":"অচেনা ভবন ১৪","cat":"unknown","pts":[[22.71036,90.356296],[22.710323,90.35648],[22.71027,90.356469],[22.710302,90.356279]],"short":"১৪"},
-{"name":"অচেনা ভবন ১৫","cat":"unknown","pts":[[22.710225,90.356682],[22.710209,90.356771],[22.710113,90.356748],[22.710129,90.356664]],"short":"১৫"},
-{"name":"অচেনা ভবন ১৬","cat":"unknown","pts":[[22.710642,90.354358],[22.710602,90.354804],[22.710451,90.354793],[22.710482,90.354347]],"short":"১৬"},
-{"name":"অচেনা ভবন ১৭","cat":"unknown","pts":[[22.710153,90.352883],[22.710124,90.353256],[22.710031,90.353248],[22.710053,90.352871]],"short":"১৭"},
-{"name":"অচেনা ভবন ১৮","cat":"unknown","pts":[[22.7101,90.353297],[22.710092,90.353426],[22.709992,90.353415],[22.709965,90.353288]],"short":"১৮"},
-{"name":"অচেনা ভবন ১৯","cat":"unknown","pts":[[22.710005,90.353441],[22.709994,90.353628],[22.70988,90.353619],[22.709888,90.353432]],"short":"১৯"},
-{"name":"অচেনা ভবন ২০","cat":"unknown","pts":[[22.709854,90.352851],[22.709848,90.352989],[22.709748,90.352983],[22.709753,90.352845]],"short":"২০"},
-{"name":"অচেনা ভবন ২১","cat":"unknown","pts":[[22.70983,90.353003],[22.709782,90.353507],[22.709721,90.353504],[22.709745,90.352998]],"short":"২১"},
-{"name":"অচেনা ভবন ২২","cat":"unknown","pts":[[22.709894,90.354301],[22.709872,90.354611],[22.709766,90.354606],[22.709734,90.35456],[22.709753,90.354286]],"short":"২২"},
-{"name":"অচেনা ভবন ২৩","cat":"unknown","pts":[[22.711877,90.355129],[22.711859,90.355216],[22.711769,90.35519],[22.711787,90.3551]],"short":"২৩"},
-{"name":"অচেনা ভবন ২৪","cat":"unknown","pts":[[22.71179,90.355293],[22.711777,90.355426],[22.711684,90.35542],[22.711694,90.355287]],"short":"২৪"},
-{"name":"অচেনা ভবন ২৫","cat":"unknown","pts":[[22.712413,90.355426],[22.712379,90.355601],[22.712182,90.355555],[22.712204,90.355451],[22.712339,90.355477],[22.712355,90.355417]],"short":"২৫"},
-{"name":"অচেনা ভবন ২৬","cat":"unknown","pts":[[22.71254,90.355561],[22.712522,90.355661],[22.712408,90.355641],[22.712429,90.355541]],"short":"২৬"}
+{"name":"জীবনানন্দ দাশ হল","cat":"hall","pts":[[22.71066,90.355433],[22.710639,90.35554],[22.710323,90.355497],[22.710339,90.355393]]},
+{"name":"অচেনা ভবন ২","cat":"unknown","short":"২","pts":[[22.710726,90.355612],[22.710652,90.356055],[22.710567,90.35604],[22.710647,90.355606]]},
+{"name":"অচেনা ভবন ৩","cat":"unknown","short":"৩","pts":[[22.710636,90.356066],[22.710588,90.356339],[22.710514,90.356325],[22.710562,90.356052]]},
+{"name":"অচেনা ভবন ৪","cat":"unknown","short":"৪","pts":[[22.710588,90.356354],[22.710535,90.356627],[22.710453,90.356613],[22.710509,90.356336]]},
+{"name":"অচেনা ভবন ৫","cat":"unknown","short":"৫","pts":[[22.710464,90.35661],[22.710448,90.356696],[22.710259,90.356659],[22.710275,90.356584]]},
+{"name":"অচেনা ভবন ৬","cat":"unknown","short":"৬","pts":[[22.710418,90.356702],[22.710397,90.356814],[22.710233,90.356779],[22.710254,90.35667]]},
+{"name":"অচেনা ভবন ৭","cat":"unknown","short":"৭","pts":[[22.710479,90.356849],[22.710432,90.357082],[22.710365,90.357067],[22.710413,90.356834]]},
+{"name":"অচেনা ভবন ৮","cat":"unknown","short":"৮","pts":[[22.710363,90.35684],[22.710283,90.35726],[22.710137,90.357228],[22.710217,90.356811]]},
+{"name":"অচেনা ভবন ৯","cat":"unknown","short":"৯","pts":[[22.710339,90.3573],[22.710302,90.357478],[22.710172,90.357453],[22.710204,90.357274]]},
+{"name":"অচেনা ভবন ১০","cat":"unknown","short":"১০","pts":[[22.710196,90.357254],[22.710164,90.357421],[22.710098,90.357409],[22.710129,90.357237]]},
+{"name":"অচেনা ভবন ১১","cat":"unknown","short":"১১","pts":[[22.710453,90.355807],[22.710445,90.355873],[22.710304,90.355862],[22.710312,90.35579]]},
+{"name":"অচেনা ভবন ১২","cat":"unknown","short":"১২","pts":[[22.710445,90.355888],[22.710429,90.356023],[22.71031,90.356009],[22.710328,90.35587]]},
+{"name":"অচেনা ভবন ১৩","cat":"unknown","short":"১৩","pts":[[22.710384,90.356152],[22.710365,90.356265],[22.710289,90.35625],[22.710304,90.356141]]},
+{"name":"অচেনা ভবন ১৪","cat":"unknown","short":"১৪","pts":[[22.71036,90.356296],[22.710323,90.35648],[22.71027,90.356469],[22.710302,90.356279]]},
+{"name":"অচেনা ভবন ১৫","cat":"unknown","short":"১৫","pts":[[22.710225,90.356682],[22.710209,90.356771],[22.710113,90.356748],[22.710129,90.356664]]},
+{"name":"পরীক্ষা ভবন","cat":"building","pts":[[22.710642,90.354358],[22.710602,90.354804],[22.710451,90.354793],[22.710482,90.354347]]},
+{"name":"অচেনা ভবন ১৭","cat":"unknown","short":"১৭","pts":[[22.710153,90.352883],[22.710124,90.353256],[22.710031,90.353248],[22.710053,90.352871]]},
+{"name":"অচেনা ভবন ১৮","cat":"unknown","short":"১৮","pts":[[22.7101,90.353297],[22.710092,90.353426],[22.709992,90.353415],[22.709965,90.353288]]},
+{"name":"অচেনা ভবন ১৯","cat":"unknown","short":"১৯","pts":[[22.710005,90.353441],[22.709994,90.353628],[22.70988,90.353619],[22.709888,90.353432]]},
+{"name":"অচেনা ভবন ২০","cat":"unknown","short":"২০","pts":[[22.709854,90.352851],[22.709848,90.352989],[22.709748,90.352983],[22.709753,90.352845]]},
+{"name":"অচেনা ভবন ২১","cat":"unknown","short":"২১","pts":[[22.70983,90.353003],[22.709782,90.353507],[22.709721,90.353504],[22.709745,90.352998]]},
+{"name":"অচেনা ভবন ২২","cat":"unknown","short":"২২","pts":[[22.709894,90.354301],[22.709872,90.354611],[22.709766,90.354606],[22.709734,90.35456],[22.709753,90.354286]]},
+{"name":"রেড ক্রিসেন্ট","cat":"org","pts":[[22.711867,90.355178],[22.711859,90.355216],[22.711769,90.35519],[22.711777,90.355151]]},
+{"name":"সংস্কৃত পরিষদ","cat":"org","pts":[[22.711777,90.355151],[22.711787,90.3551],[22.711877,90.355129],[22.711867,90.355178]]},
+{"name":"মুক্ত মঞ্চ","cat":"culture","pts":[[22.71179,90.355293],[22.711777,90.355426],[22.711684,90.35542],[22.711694,90.355287]]},
+{"name":"অচেনা ভবন ২৫","cat":"unknown","short":"২৫","pts":[[22.712413,90.355426],[22.712379,90.355601],[22.712182,90.355555],[22.712204,90.355451],[22.712339,90.355477],[22.712355,90.355417]]},
+{"name":"অচেনা ভবন ২৬","cat":"unknown","short":"২৬","pts":[[22.71254,90.355561],[22.712522,90.355661],[22.712408,90.355641],[22.712429,90.355541]]},
+{"name":"উত্তরন সাংস্কৃত পরিষদ","cat":"building","pts":[[22.711874,90.356018],[22.711861,90.356106],[22.711803,90.356101],[22.711813,90.35601]],"short":"উত্তরণ"},
+{"name":"বাস স্টপ","cat":"org","pts":[[22.712191,90.356123],[22.712149,90.356274],[22.712424,90.356348],[22.712457,90.356172]],"doors":[{"name":"বাস স্টপ গেট","dept":"","at":[22.712442,90.356255]}]},
+{"name":"অশ্বিনী কুমার শিশু নিকেতন","cat":"building","short":"শিশু নিকেতন","pts":[[22.711996,90.356157],[22.711947,90.356399],[22.711827,90.35637],[22.71184,90.356301],[22.711887,90.356313],[22.711906,90.356218],[22.711853,90.356207],[22.711871,90.356128]],"more":[[[22.712016,90.356051],[22.711996,90.356143],[22.711874,90.356114],[22.711892,90.35602]]]},
+{"name":"অচেনা ভবন ২৭","cat":"unknown","short":"২৭","pts":[[22.712156,90.35609],[22.712142,90.356167],[22.712008,90.35614],[22.712023,90.356063]]},
+{"name":"অচেনা ভবন ২৮","cat":"unknown","short":"২৮","pts":[[22.710607,90.355635],[22.710607,90.355704],[22.710559,90.355698],[22.710564,90.355629]]},
+{"name":"অচেনা ভবন ২৯","cat":"unknown","short":"২৯","pts":[[22.710556,90.35562],[22.710554,90.355698],[22.710511,90.355692],[22.710517,90.355617]]},
+{"name":"অচেনা ভবন ৩০","cat":"unknown","short":"৩০","pts":[[22.710479,90.355612],[22.710474,90.355684],[22.710365,90.355675],[22.710371,90.355606]]},
+{"name":"অচেনা ভবন ৩১","cat":"unknown","short":"৩১","pts":[[22.71049,90.356259],[22.710482,90.356328],[22.7104,90.356319],[22.710408,90.35625]]},
+{"name":"অচেনা ভবন ৩২","cat":"unknown","short":"৩২","pts":[[22.710267,90.356492],[22.710246,90.356587],[22.710196,90.356569],[22.710217,90.356477]]},
+{"name":"অচেনা ভবন ৩৩","cat":"unknown","short":"৩৩","pts":[[22.710113,90.356656],[22.710095,90.356751],[22.710023,90.356736],[22.710044,90.356639]]},
+{"name":"অচেনা ভবন ৩৪","cat":"unknown","short":"৩৪","pts":[[22.710013,90.356613],[22.710013,90.356722],[22.70996,90.356719],[22.709962,90.356613]]},
+{"name":"অচেনা ভবন ৩৫","cat":"unknown","short":"৩৫","pts":[[22.709952,90.35665],[22.709944,90.356716],[22.709859,90.356705],[22.709869,90.356639]]},
+{"name":"অচেনা ভবন ৩৬","cat":"unknown","short":"৩৬","pts":[[22.710291,90.357582],[22.710289,90.357668],[22.710204,90.357663],[22.710206,90.357579]]}
 ],
 "points":[
-{"name":"গেট ১ (মসজিদের পাশে)","cat":"gate","at":[22.712761,90.354456],"short":"গেট ১"},
-{"name":"গেট ২","cat":"gate","at":[22.712684,90.355014]},
-{"name":"গেট ৩","cat":"gate","at":[22.712422,90.356512]},
+{"name":"মসজিদ গেট","cat":"gate","at":[22.712761,90.354456]},
+{"name":"শহীদ মিনার গেট","cat":"gate","at":[22.712684,90.355014]},
+{"name":"উচ্চ মাধ্যমিক গেট","cat":"gate","at":[22.712422,90.356512]},
 {"name":"গেট ৪","cat":"gate","at":[22.71229,90.357125]},
-{"name":"পকেট গেট (অনুমান)","cat":"pocketgate","at":[22.709909,90.3542],"short":"পকেট গেট"},
+{"name":"পকেট গেট (অনুমান)","cat":"pocketgate","short":"পকেট গেট","at":[22.709909,90.3542]},
 {"name":"শহীদ মিনার","cat":"culture","at":[22.712525,90.355244]},
-{"name":"কবি জীবনানন্দ দাশ চত্বর","cat":"culture","at":[22.711734,90.35623],"short":"জীবনানন্দ চত্বর"}
+{"name":"কবি জীবনানন্দ দাশ চত্বর","cat":"culture","short":"জীবনানন্দ চত্বর","at":[22.711734,90.35623]}
 ]
 };
 const SNAP=8, SNAP_USER=14;   // কত মিটারের মধ্যে থাকলে রোডের মাথা পাশের রোডে জোড়া লাগবে
@@ -212,16 +228,17 @@ const xy=p=>[(p[1]-LNG0)*KX,(p[0]-LAT0)*KY], ll=p=>[p[1]/KY+LAT0,p[0]/KX+LNG0];
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const len=pts=>pts.map(xy).reduce((s,p,i,a)=>i?s+dist(p,a[i-1]):0,0);
 const meters=m=>m<1000?bn(Math.round(m))+" মিটার":bn((m/1000).toFixed(1))+" কিমি";
-const CATS={gate:"গেট",pocketgate:"পকেট গেট",building:"ভবন",admin:"প্রশাসনিক",library:"লাইব্রেরি",mosque:"মসজিদ",canteen:"ক্যান্টিন",culture:"মঞ্চ ও স্মৃতি",org:"সংগঠন ও সেবা",hall:"ছাত্র হল",girlshall:"ছাত্রী হল",pond:"পুকুর",field:"মাঠ",garden:"বাগান",unknown:"নাম বাকি",door:"প্রবেশপথ"};
+const CATS={gate:"গেট",pocketgate:"পকেট গেট",building:"ভবন",admin:"প্রশাসনিক",library:"লাইব্রেরি",mosque:"মসজিদ",canteen:"ক্যান্টিন",culture:"মঞ্চ ও স্মৃতি",org:"সংগঠন ও সেবা",hall:"ছাত্র হল",girlshall:"ছাত্রী হল",pond:"পুকুর",field:"মাঠ",garden:"বাগান",unknown:"নাম বাকি",door:"ভবনের গেট"};
 const FILL={building:"#e2cfbb",admin:"#e9c9a0",library:"#e6c7d3",mosque:"#c9d9b4",canteen:"#f3cf9b",culture:"#dccbe8",org:"#cfd6ea",hall:"#d9c3b4",girlshall:"#d9c3b4",pond:"#a7d3e2",field:"#cbe6bd",garden:"#b6d9a4",unknown:"#dcdad5"};
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4200)}
+const polys=o=>[o.pts,...(o.more||[])], isHall=o=>o.cat==="hall"||o.cat==="girlshall";
 const clone=o=>JSON.parse(JSON.stringify(o));
 // ফাইল থেকে আসা তথ্য যাচাই: ভুল জিনিস বাদ যায়
 function clean(d){const pt=p=>Array.isArray(p)&&p.length>1&&isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180?[+(+p[0]).toFixed(6),+(+p[1]).toFixed(6)]:null,pts=a=>(Array.isArray(a)?a:[]).map(pt).filter(Boolean),st=v=>v==null?"":String(v).slice(0,600);
   if(!d||!Array.isArray(d.roads)||!Array.isArray(d.areas)||!Array.isArray(d.points))throw Error("bad");
-  const o={version:2,campus:pts(d.campus)};if(o.campus.length<3)o.campus=clone(DEFAULT.campus);
+  const o={version:2,stamp:+d.stamp||0,campus:pts(d.campus)};if(o.campus.length<3)o.campus=clone(DEFAULT.campus);
   o.roads=d.roads.map(r=>({name:st(r.name),type:RT[r.type]?r.type:"main",...(r.user?{user:1}:{}),pts:pts(r.pts)})).filter(r=>r.pts.length>1);
-  o.areas=d.areas.map(a=>{const q={name:st(a.name),cat:CATS[a.cat]?a.cat:"building"};if(a.short)q.short=st(a.short);if(a.info)q.info=st(a.info);const dd=(Array.isArray(a.doors)?a.doors:[]).map(x=>({name:st(x.name),dept:st(x.dept),at:pt(x.at)})).filter(x=>x.at);if(dd.length)q.doors=dd;q.pts=pts(a.pts);return q}).filter(a=>a.pts.length>2);
+  o.areas=d.areas.map(a=>{const q={name:st(a.name),cat:CATS[a.cat]?a.cat:"building"};if(a.short)q.short=st(a.short);if(a.info)q.info=st(a.info);const dd=(Array.isArray(a.doors)?a.doors:[]).map(x=>({name:st(x.name),dept:st(x.dept),at:pt(x.at)})).filter(x=>x.at);if(dd.length)q.doors=dd;q.pts=pts(a.pts);const mo=(Array.isArray(a.more)?a.more:[]).map(pts).filter(p=>p.length>2);if(mo.length)q.more=mo;if(q.cat==="unknown"&&q.name&&!/^অচেনা ভবন/.test(q.name))q.cat="building";return q}).filter(a=>a.pts.length>2);
   o.points=d.points.map(p=>({name:st(p.name),cat:CATS[p.cat]?p.cat:"culture",...(p.short?{short:st(p.short)}:{}),at:pt(p.at)})).filter(p=>p.at);return o}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const RT={main:"ক্যাম্পাসের রোড",pocket:"পকেট রোড",hall:"হলের ভেতরের রোড",public:"বাইরের রোড"};
@@ -270,16 +287,17 @@ const FLAT=["pond","field","garden"];
 function draw(){
   [layCampus,layRoad,layPlace].forEach(l=>l.clearLayers());PLACES=[];
   L.polygon(D.campus,{pane:"base",color:"#0b5d4e",weight:2,dashArray:"7 6",fillColor:"#f8f6ea",fillOpacity:editing?0:1,interactive:false}).addTo(layCampus);
-  const col={main:"#fff",public:"#fff",pocket:"#ffe2bd",hall:"#f6d3d3"},op=editing?.55:1;
+  const col={main:"#fff",public:"#fff",pocket:"#ffe2bd",hall:"#f6d3d3"},op=f=>editing?(f?.55:.85):1;
   D.roads.forEach(r=>L.polyline(r.pts,{pane:"road",color:r.type==="pocket"?"#a4510b":r.type==="hall"?"#b42318":editing?"#6d6457":"#b9b1a4",weight:r.type==="public"?11:9,interactive:false}).addTo(layRoad));
   D.roads.forEach(r=>{L.polyline(r.pts,{pane:"road",color:col[r.type]||"#fff",weight:r.type==="public"?8:6,interactive:false}).addTo(layRoad);
     if(editing)L.polyline(r.pts,{pane:"road",color:"#000",opacity:0,weight:24}).addTo(layRoad).on("click",()=>{if(!mode)editItem(r)})});
-  D.areas.forEach(a=>{const o={...a,src:a,at:center(a.pts)},flat=FLAT.includes(a.cat);
-    L.polygon(a.pts,{pane:flat?"base":"build",color:flat?FILL[a.cat]:editing?"#5e4632":"#a48f7a",weight:editing?2:1,fillColor:FILL[a.cat]||"#ddd",fillOpacity:op}).addTo(layPlace).on("click",()=>pick(o))
-      .bindTooltip(esc(a.short||a.name),{permanent:true,direction:"center",className:"lb "+a.cat,interactive:false,opacity:a.cat==="unknown"&&!editing?0:1});
+  D.areas.forEach(a=>{const all=polys(a),cs=all.map(center),mid=[0,1].map(k=>cs.reduce((t,c)=>t+c[k],0)/cs.length),o={...a,src:a,spots:cs},flat=FLAT.includes(a.cat);
+    let main=0;cs.forEach((c,k)=>{if(dist(xy(c),xy(mid))<dist(xy(cs[main]),xy(mid)))main=k});o.at=cs[main];   // নামটি মাঝের ভবনে বসে
+    all.forEach((q,k)=>{const l=L.polygon(q,{pane:flat?"base":"build",color:flat?FILL[a.cat]:editing?"#5e4632":"#a48f7a",weight:editing?2:1,fillColor:FILL[a.cat]||"#ddd",fillOpacity:op(flat)}).addTo(layPlace).on("click",()=>pick(o));
+      if(k===main)l.bindTooltip(esc(a.short||a.name),{permanent:true,direction:"center",className:"lb "+a.cat,interactive:false,opacity:a.cat==="unknown"&&!editing?0:1})});
     PLACES.push(o);
-    (a.doors||[]).forEach(d=>{const q={name:d.dept||d.name||"প্রবেশপথ",cat:"door",at:d.at,door:d,of:a,ofPlace:o};
-      L.marker(d.at,{icon:L.divIcon({className:"dr",iconSize:[14,14]}),title:q.name,alt:q.name}).addTo(layPlace).on("click",()=>pick(editing?o:q)).bindTooltip(esc(q.name),{permanent:true,direction:"bottom",offset:[0,4],className:"lb door",interactive:false});PLACES.push(q)})});
+    (a.doors||[]).forEach(d=>{const q={name:d.dept||(isHall(a)?(a.short||a.name)+", ":"")+(d.name||"গেট"),lab:d.dept||d.name||"গেট",cat:"door",at:d.at,door:d,of:a,ofPlace:o};
+      L.marker(d.at,{icon:L.divIcon({className:"dr",iconSize:[14,14]}),title:q.name,alt:q.name}).addTo(layPlace).on("click",()=>pick(editing?o:q)).bindTooltip(esc(q.lab),{permanent:true,direction:"bottom",offset:[0,4],className:"lb door",interactive:false});PLACES.push(q)})});
   D.points.forEach(p=>{const o={...p,src:p},k=p.cat==="gate"?"":p.cat==="pocketgate"?" pk":" ct";
     L.marker(p.at,{icon:L.divIcon({className:"gt"+k,iconSize:[18,18]}),title:p.name,alt:p.name}).addTo(layPlace).on("click",()=>pick(o)).bindTooltip(esc(p.short||p.name),{permanent:true,direction:"bottom",offset:[0,6],className:"lb",interactive:false});PLACES.push(o)});
   rebuild();showJoins();
@@ -302,15 +320,15 @@ function fitTo(pts,z){map.stop();map.fitBounds(L.latLngBounds(pts),{...pad(),max
 function pick(o){if(mode){if(!o.pts&&mode!=="form"&&mode!=="geo")addPoint(L.latLng(o.at));return}editing?editItem(o.src):place(o)}
 function place(o){
   layRoute.clearLayers();dest=null;
-  const hall=o.cat==="hall"||o.cat==="girlshall",un=o.cat==="unknown",doors=hall?[]:(o.doors||[]);
-  show(head(un?"নাম যোগ হয়নি":o.name,o.of?"প্রবেশপথ, "+esc(o.of.name)+(o.door.dept&&o.door.name?", "+esc(o.door.name):""):CATS[o.cat]||"")
+  const hall=o.cat==="hall"||o.cat==="girlshall",un=o.cat==="unknown",doors=o.doors||[];
+  show(head(un?"নাম যোগ হয়নি":o.name,o.of?"ভবনের গেট, "+esc(o.of.name)+(o.door.dept&&o.door.name?", "+esc(o.door.name):""):CATS[o.cat]||"")
    +(hall?`<div class="note">নিরাপত্তার জন্য হলের ভেতরের তথ্য দেওয়া হয় না।</div>`:"")
    +`<div class="row"><button class="b p" id="go">পথ দেখুন</button>${o.of?`<button class="b" id="up">পুরো ভবন</button>`:""}</div>`
-   +(doors.length?`<h3>প্রবেশপথ</h3><ul class="list">${doors.map((d,i)=>`<li><span><b>${esc(d.dept||d.name)}</b>${d.dept&&d.name?`<br><span class="mute">${esc(d.name)}</span>`:""}</span><button class="b" data-d="${i}">পথ</button></li>`).join("")}</ul>`:"")
+   +(doors.length?`<h3>${hall?"হলের গেট":"ভবনের গেট"}</h3><ul class="list">${doors.map((d,i)=>`<li><span><b>${esc(d.dept||d.name)}</b>${d.dept&&d.name?`<br><span class="mute">${esc(d.name)}</span>`:""}</span><button class="b" data-d="${i}">পথ</button></li>`).join("")}</ul>`:"")
    +(o.info&&!hall?`<h3>তলা ও বিভাগ</h3><ul class="list">${o.info.split("\n").filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""));
   $("#go").onclick=()=>directions(o);if($("#up"))$("#up").onclick=()=>place(o.ofPlace);
   sheet.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>directions(PLACES.find(p=>p.door===o.doors[+b.dataset.d])));
-  fit();map.fitBounds(L.latLngBounds(o.pts||[o.at]),{...pad(),maxZoom:19.5})}
+  fit();layRoute.clearLayers();if((o.more||[]).length)polys(o).forEach(q=>L.polygon(q,{pane:"routep",color:"#0b5d4e",weight:3,fill:false,interactive:false}).addTo(layRoute));map.fitBounds(L.latLngBounds(o.pts?polys(o).flat():[o.at]),{...pad(),maxZoom:19.5})}
 
 /* ========== পথ দেখানো ========== */
 let dest=null,startSel="g0";
@@ -324,12 +342,12 @@ function drawRoute(zoom){if(!dest||!$("#rt"))return;layRoute.clearLayers();
   const from=startSel==="me"?pos&&pos.at:PLACES[+startSel].at;
   if(!from){$("#rt").textContent="লোকেশন খোঁজা হচ্ছে…";$("#rs").textContent="মোবাইলের Location চালু রাখুন ও অনুমতি দিন।";fit();return}
   // কয়েকটি প্রবেশপথ থাকলে সবচেয়ে কাছেরটি
-  let r=null,end=dest.at,via="";(dest.doors&&dest.doors.length?dest.doors:[{at:dest.at}]).forEach(d=>{const q=route(from,d.at);if(q&&(!r||q.m<r.m)){r=q;end=d.at;via=d.dept||d.name||""}});if(!r){$("#rt").textContent="পথ পাওয়া যায়নি";$("#rs").textContent="মাঝের কোনো রোড জোড়া লাগেনি।";fit();return}
+  let r=null,end=dest.at,via="";(dest.doors&&dest.doors.length?dest.doors:(dest.spots||[dest.at]).map(at=>({at}))).forEach(d=>{const q=route(from,d.at);if(q&&(!r||q.m<r.m)){r=q;end=d.at;via=d.dept||d.name||""}});if(!r){$("#rt").textContent="পথ পাওয়া যায়নি";$("#rs").textContent="মাঝের কোনো রোড জোড়া লাগেনি।";fit();return}
   L.polyline(r.path,{pane:"routep",color:"#fff",weight:10,interactive:false}).addTo(layRoute);L.polyline(r.path,{pane:"routep",color:"#1d4ed8",weight:6,interactive:false}).addTo(layRoute);
   [r.head,r.tail].forEach(s=>L.polyline(s,{pane:"routep",color:"#1d4ed8",weight:4,dashArray:"1 8",interactive:false}).addTo(layRoute));
   L.circleMarker(end,{pane:"routep",radius:8,color:"#fff",weight:3,fillColor:"#b42318",fillOpacity:1,interactive:false}).addTo(layRoute);
   $("#rt").textContent=meters(r.m)+" · হেঁটে "+bn(Math.max(1,Math.round(r.m/WALK/60)))+" মিনিট";
-  $("#rs").textContent=startSel==="me"&&!inCampus()?"আপনি এখন ক্যাম্পাসের বাইরে, তাই হিসাবটি আনুমানিক।":via?"কাছের প্রবেশপথ: "+via:"";
+  $("#rs").textContent=startSel==="me"&&!inCampus()?"আপনি এখন ক্যাম্পাসের বাইরে, তাই হিসাবটি আনুমানিক।":via?"কাছের গেট: "+via:"";
   fit();if(zoom)map.fitBounds(L.latLngBounds([...r.path,from,end]),{...pad(),maxZoom:19})}
 
 /* ========== লাইভ লোকেশন ========== */
@@ -359,13 +377,14 @@ $("#survey").onclick=()=>{if(mode)toast("আগে চলতি কাজ শে
 $("#pv").onclick=()=>{if(mode)return toast("আগে চলতি কাজ শেষ বা বাতিল করুন।");editing=!editing;document.body.classList.toggle("pv",!editing);$("#pv").textContent=editing?"প্রিভিউ":"এডিটে ফিরুন";$("#bt").textContent=editing?"এডিট মোড":"দর্শক যা দেখবে";close();draw()};
 function menu(){layRoute.clearLayers();dest=null;cur=null;const n=LS.get("bmc-pending")||0,un=D.areas.filter(a=>a.cat==="unknown").length;
   show(head("এডিট মেনু","কোনো ভবন, রোড বা গেট বদলাতে সেটিতে চাপুন")
-  +`<h3>নতুন যোগ করুন</h3><div class="row"><button class="b p" data-m="area">ভবন বা এরিয়া</button><button class="b" data-m="point">গেট বা পয়েন্ট</button><button class="b" data-m="road">রোড আঁকুন</button><button class="b" data-m="walk">হেঁটে রোড রেকর্ড</button></div>`
+  +`<h3>নতুন যোগ করুন</h3><div class="row"><button class="b p" data-m="area">ভবন বা এরিয়া</button><button class="b p" id="nd">ভবন বা হলের গেট</button><button class="b" data-m="point">ক্যাম্পাসের গেট বা পয়েন্ট</button><button class="b" data-m="road">রোড আঁকুন</button><button class="b" data-m="walk">হেঁটে রোড রেকর্ড</button></div>`
   +`<div class="row"><button class="b" id="un"${undo.length?"":" disabled"}>আগের অবস্থায় ফিরুন</button><button class="b" id="bd">সীমানা ঠিক করুন</button></div>`
   +(un?`<p class="mute">নাম বাকি: ${bn(un)}টি ভবন (ধূসর)</p>`:"")
-  +`<p class="mute">সবুজ বিন্দু = রোড জোড়া লেগেছে, লাল গোল = রোডের খোলা মাথা</p>`
+  +`<p class="mute">সবুজ গোল = ক্যাম্পাসের গেট, নীল চৌকো = ভবনের গেট<br>সবুজ বিন্দু = রোড জোড়া লেগেছে, লাল গোল = রোডের খোলা মাথা</p>`
   +`<h3>সবার জন্য প্রকাশ</h3><p>${n?`<b>${bn(n)}টি বদল এখনো নামানো হয়নি।</b> `:""}ফাইল নামিয়ে GitHub-এ আপলোড করুন।</p><div class="row"><button class="b p" id="exp">map-data.json নামান</button><button class="b" id="imp">ফাইল খুলুন</button><button class="b d" id="rst">প্রকাশিত ম্যাপে ফিরুন</button></div><input type="file" id="fi" accept=".json,application/json" hidden>`);
   sheet.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>begin(b.dataset.m));
   $("#un").onclick=()=>{D=clean(JSON.parse(undo.pop()));commit();menu()};
+  $("#nd").onclick=()=>doorAt(null,-1);
   $("#bd").onclick=()=>geo({pts:D.campus,boundary:true});
   $("#exp").onclick=exportFile;$("#imp").onclick=()=>$("#fi").click();
   $("#fi").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());snap();d.type==="FeatureCollection"?addOld(d):D=clean(d);commit();menu();toast("ফাইল খোলা হয়েছে।")}catch(x){toast("ফাইলটি পড়া যায়নি। map-data.json ফাইলটি দিন।")}};
@@ -374,13 +393,15 @@ function menu(){layRoute.clearLayers();dest=null;cur=null;const n=LS.get("bmc-pe
 function addOld(d){const f=p=>[p[1],p[0]];d.features.forEach(x=>{const p=x.properties||{},c=x.geometry.coordinates;if(p.kind==="road")D.roads.push({name:p.name,type:p.type,user:1,pts:c.map(f)});else if(p.kind==="area")D.areas.push({name:p.name,cat:p.type,pts:c[0].slice(0,-1).map(f)});else if(p.kind==="point")D.points.push({name:p.name,cat:p.type,at:f(c)})});D=clean(D)}
 
 /* --- একটি ভবন, রোড বা গেট বদলানো --- */
-function editItem(o){cur=o;const k=kindOf(o),bld=k==="area"&&!FLAT.includes(o.cat),hall=o.cat==="hall"||o.cat==="girlshall";
-  show(head(k==="road"?"রোড":k==="point"?"গেট বা পয়েন্ট":bld?"ভবন":"এরিয়া",k==="road"?"দৈর্ঘ্য "+meters(len(o.pts)):"")
+function editItem(o){cur=o;const k=kindOf(o),bld=k==="area"&&!FLAT.includes(o.cat),hall=isHall(o),np=k==="area"?polys(o).length:1;
+  show(head(k==="road"?"রোড":k==="point"?"গেট বা পয়েন্ট":hall?"হল":bld?"ভবন":"এরিয়া",k==="road"?"দৈর্ঘ্য "+meters(len(o.pts)):"")
   +`<label for="nm">নাম</label><input class="f" id="nm" maxlength="120" value="${esc(o.name)}">`
   +(k!=="road"?`<label for="sn">ম্যাপে ছোট নাম (ইচ্ছা হলে)</label><input class="f" id="sn" maxlength="40" value="${esc(o.short||"")}">`:"")
   +`<label for="ty">ধরন</label><select class="f" id="ty">${k==="road"?opts(Object.keys(RT),o.type,RT):opts(k==="point"?PTY:AT,o.cat,CATS)}</select>`
-  +(bld&&!hall?`<label for="inf">কোন তলায় কোন বিভাগ (প্রতি লাইনে একটি)</label><textarea class="f" id="inf" rows="3" maxlength="600" placeholder="নিচতলা: ...&#10;২য় তলা: ...">${esc(o.info||"")}</textarea><h3>প্রবেশপথ</h3>${(o.doors||[]).map((d,i)=>`<div class="door"><label for="dd${i}">বিভাগ বা অফিস</label><input class="f" id="dd${i}" data-dd="${i}" maxlength="120" value="${esc(d.dept)}"><label for="dn${i}">গেটের নাম</label><input class="f" id="dn${i}" data-dn="${i}" maxlength="80" value="${esc(d.name)}"><div class="row"><button class="b" data-dm="${i}">জায়গা বদলান</button><button class="b d" data-dx="${i}">মুছুন</button></div></div>`).join("")}<div class="row"><button class="b" id="ad">প্রবেশপথ যোগ করুন</button></div>`:"")
-  +`<h3>জায়গা ও আকার</h3><div class="row"><button class="b" id="ge">${k==="point"?"সরান":"সরান বা আকার বদলান"}</button>${k==="area"?`<button class="b" id="sp">দুই ভাগ করুন</button>`:""}<button class="b d" id="del">মুছে ফেলুন</button></div><div class="row"><button class="b p" id="ok">হয়েছে</button></div>`);
+  +(bld&&!hall?`<label for="inf">কোন তলায় কোন বিভাগ (প্রতি লাইনে একটি)</label><textarea class="f" id="inf" rows="3" maxlength="600" placeholder="নিচতলা: ...&#10;২য় তলা: ...">${esc(o.info||"")}</textarea>`:"")
+  +(bld?`<h3>${hall?"হলের গেট":"ভবনের গেট"}</h3>${(o.doors||[]).map((d,i)=>`<div class="door"><label for="dn${i}">গেটের নাম</label><input class="f" id="dn${i}" data-dn="${i}" maxlength="80" value="${esc(d.name)}">${hall?"":`<label for="dd${i}">এই গেটে কোন বিভাগ বা অফিস (থাকলে)</label><input class="f" id="dd${i}" data-dd="${i}" maxlength="120" value="${esc(d.dept)}">`}<div class="row"><button class="b" data-dm="${i}">জায়গা বদলান</button><button class="b d" data-dx="${i}">মুছুন</button></div></div>`).join("")}<div class="row"><button class="b" id="ad">${(o.doors||[]).length?"আরেকটি গেট যোগ করুন":"গেট যোগ করুন"}</button></div>`
+   +`<h3>একই নামে একাধিক ভবন</h3>${np>1?`<p class="mute">${bn(np)}টি ভবন মিলে এই ${hall?"হল":"প্রতিষ্ঠান"}</p><ul class="list">${polys(o).map((_,i)=>`<li><span>ভবন ${bn(i+1)}</span><span><button class="b" data-pg="${i}">সরান বা আকার</button> <button class="b" data-px="${i}">আলাদা করুন</button></span></li>`).join("")}</ul>`:`<p class="mute">কয়েকটি ভবন মিলে একটি হল বা প্রতিষ্ঠান হলে জুড়ে দিন।</p>`}<div class="row"><button class="b" id="jn">আরও ভবন জুড়ুন</button></div>`:"")
+  +`<h3>জায়গা ও আকার</h3><div class="row">${np>1?"":`<button class="b" id="ge">${k==="point"?"সরান":"সরান বা আকার বদলান"}</button>`}${k==="area"&&np<2?`<button class="b" id="sp">দুই ভাগ করুন</button>`:""}<button class="b d" id="del">মুছে ফেলুন</button></div><div class="row"><button class="b p" id="ok">হয়েছে</button></div>`);
   const ch=(q,f)=>{const e=$(q);if(e)e.onchange=()=>{snap();f(e.value.trim());commit()}};
   ch("#nm",v=>{o.name=v||o.name;if(o.cat==="unknown"&&!/^অচেনা ভবন/.test(o.name)){o.cat="building";if(/^[০-৯]+$/.test(o.short||""))delete o.short;$("#ty").value="building";$("#sn").value=o.short||""}});
   ch("#sn",v=>{v?o.short=v:delete o.short});ch("#inf",v=>{v?o.info=v:delete o.info});
@@ -391,15 +412,19 @@ function editItem(o){cur=o;const k=kindOf(o),bld=k==="area"&&!FLAT.includes(o.ca
   sheet.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>doorAt(o,+b.dataset.dm));
   if($("#ad"))$("#ad").onclick=()=>doorAt(o,-1);
   if($("#sp"))$("#sp").onclick=()=>split(o);
-  $("#ge").onclick=()=>geo(o);$("#ok").onclick=close;
+  if($("#ge"))$("#ge").onclick=()=>geo(o);$("#ok").onclick=close;if($("#jn"))$("#jn").onclick=()=>join(o);
+  sheet.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>geo(o,+b.dataset.pg));
+  sheet.querySelectorAll("[data-px]").forEach(b=>b.onclick=()=>{snap();const i=+b.dataset.px,all=polys(o),q=all.splice(i,1)[0],n={name:o.name+" (আলাদা)",cat:o.cat,pts:q},mv=(o.doors||[]).filter(d=>nearPart(o,d.at)===i);if(mv.length){n.doors=mv;o.doors=o.doors.filter(d=>!mv.includes(d))}setPolys(o,all);D.areas.push(n);commit();editItem(n);toast("আলাদা হয়েছে। নতুন নাম দিন।")});
   $("#del").onclick=()=>{if(!confirm("“"+o.name+"” মুছবেন?"))return;snap();["roads","areas","points"].forEach(l=>D[l]=D[l].filter(x=>x!==o));commit();close();toast("মুছে গেছে। এডিট মেনু থেকে ফেরানো যাবে।")};
-  fit();fitTo(o.pts||[o.at],Math.max(19.5,map.getZoom()))}
+  fit();fitTo(o.pts?polys(o).flat():[o.at],Math.max(19.5,map.getZoom()))}
 
 /* --- সরানো, ঘোরানো, আকার বদল --- */
 const hi=(c,n)=>L.divIcon({className:"h "+c,iconSize:[n,n]});
-function geo(o){mode="geo";sel=-1;const one=!o.pts,line=!one&&D.roads.includes(o),before=JSON.stringify(D),keep=clone(one?o.at:o.pts),dk=clone(o.doors||[]);
-  let p=one?[o.at.slice()]:o.pts.map(q=>q.slice()),doors=clone(o.doors||[]);
-  show(`<h2>${one?"সরান":"সরান বা আকার বদলান"}</h2><p class="mute">${one?"বড় চিহ্নটি টেনে ঠিক জায়গায় নিন।":"বড় চিহ্ন টানলে পুরোটা সরবে, গোল বিন্দু টানলে কোনা বদলাবে। ছোট বিন্দু টানলে নতুন কোনা হবে।"} নিচের হালকা ম্যাপে আসল ভবনের দাগ দেখে মিলিয়ে নিন।</p><div class="row">${one?"":`${line?"":`<button class="b" id="rl">বাঁয়ে ঘোরান</button><button class="b" id="rr">ডানে ঘোরান</button>`}<button class="b" id="dv" disabled>বিন্দু মুছুন</button>`}<button class="b p" id="fin">সেভ করুন</button><button class="b d" id="can">বাতিল</button></div>`);
+function setPolys(o,l){o.pts=l[0];l.length>1?o.more=l.slice(1):delete o.more}
+const nearPart=(o,at)=>{let b=0,m=1/0;polys(o).forEach((q,i)=>{const d=edge({pts:q},at).d;if(d<m){m=d;b=i}});return b};
+function geo(o,part=0){mode="geo";sel=-1;const one=!o.pts,line=!one&&D.roads.includes(o),before=JSON.stringify(D),area=D.areas.includes(o),src=area?polys(o)[part]:o.pts;
+  let p=one?[o.at.slice()]:src.map(q=>q.slice()),mine=area?(o.doors||[]).map(d=>nearPart(o,d.at)===part):[],doors=clone(o.doors||[]);
+  show(`<h2>${one?"সরান":"সরান বা আকার বদলান"}</h2><p class="mute">${one?"বড় চিহ্নটি টেনে ঠিক জায়গায় নিন।":"বড় চিহ্ন টানলে পুরোটা সরবে, গোল বিন্দু টানলে কোনা বদলাবে। ছোট বিন্দু টানলে নতুন কোনা হবে।"} নিচের হালকা ম্যাপে আসল ভবনের দাগ দেখে মিলিয়ে নিন।</p><div class="row">${one?"":`${line?"":`<button class="b" id="rl">বাঁয়ে ঘোরান</button><button class="b" id="rr">ডানে ঘোরান</button>${o.boundary?"":`<button class="b" id="sq">কোনা সোজা করুন</button>`}`}<button class="b" id="dv" disabled>বিন্দু মুছুন</button>`}<button class="b p" id="fin">সেভ করুন</button><button class="b d" id="can">বাতিল</button></div>`);
   if(!one)fitTo(p,20);else map.setView(p[0],Math.max(19,map.getZoom()));
   const paint=()=>{layDraft.clearLayers();const st={pane:"routep",color:"#c2410c",weight:4,fillOpacity:.12,interactive:false};
     const sh=one?null:(line?L.polyline(p,st):L.polygon(p,st)).addTo(layDraft);
@@ -410,21 +435,41 @@ function geo(o){mode="geo";sel=-1;const one=!o.pts,line=!one&&D.roads.includes(o
         const m=L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{icon:hi("mid",30),draggable:true}).addTo(layDraft);m.on("dragstart",()=>{p.splice(i+1,0,a.slice())}).on("drag",()=>{const l=m.getLatLng();p[i+1]=[l.lat,l.lng];sh.setLatLngs(p)}).on("dragend",()=>{sel=-1;paint()})}
       $("#dv").disabled=sel<0||p.length<=(line?2:3)}
     if(!o.boundary){let from;const c=mid(),mv=L.marker(c,{icon:hi("mv",48),draggable:true,zIndexOffset:one?900:300}).addTo(layDraft);
-      mv.on("dragstart",()=>{from={p:clone(p),d:clone(doors),c:mv.getLatLng()}}).on("drag",()=>{const l=mv.getLatLng(),y=l.lat-from.c.lat,x=l.lng-from.c.lng;p=from.p.map(q=>[q[0]+y,q[1]+x]);doors=from.d.map(d=>({...d,at:[d.at[0]+y,d.at[1]+x]}));if(sh)sh.setLatLngs(p)}).on("dragend",paint)}};
-  const rot=g=>{const t=g*Math.PI/180,c=xy(center(p)),f=q=>{const v=xy(q),x=v[0]-c[0],y=v[1]-c[1];return ll([c[0]+x*Math.cos(t)-y*Math.sin(t),c[1]+x*Math.sin(t)+y*Math.cos(t)])};p=p.map(f);doors=doors.map(d=>({...d,at:f(d.at)}));paint()};
+      mv.on("dragstart",()=>{from={p:clone(p),d:clone(doors),c:mv.getLatLng()}}).on("drag",()=>{const l=mv.getLatLng(),y=l.lat-from.c.lat,x=l.lng-from.c.lng;p=from.p.map(q=>[q[0]+y,q[1]+x]);doors=from.d.map((d,i)=>!mine[i]?d:({...d,at:[d.at[0]+y,d.at[1]+x]}));if(sh)sh.setLatLngs(p)}).on("dragend",paint)}};
+  const rot=g=>{const t=g*Math.PI/180,c=xy(center(p)),f=q=>{const v=xy(q),x=v[0]-c[0],y=v[1]-c[1];return ll([c[0]+x*Math.cos(t)-y*Math.sin(t),c[1]+x*Math.sin(t)+y*Math.cos(t)])};p=p.map(f);doors=doors.map((d,i)=>mine[i]?{...d,at:f(d.at)}:d);paint()};
   if($("#rl")){$("#rl").onclick=()=>rot(3);$("#rr").onclick=()=>rot(-3)}
+  if($("#sq"))$("#sq").onclick=()=>{const q=square(p,35,6);if(!q)return toast("এই আকার সোজা করা যাচ্ছে না।");p=q;sel=-1;paint()};
   if($("#dv"))$("#dv").onclick=()=>{p.splice(sel,1);sel=-1;paint()};
   const z=()=>{if(mode==="geo")paint()};map.on("zoomend",z);
   const end=()=>{map.off("zoomend",z);cancelDraft();o.boundary?menu():editItem(o)};
   $("#can").onclick=end;
-  $("#fin").onclick=()=>{undo.push(before);const r=q=>q.map(v=>+v.toFixed(6));if(o.boundary)D.campus=p.map(r);else if(one)o.at=r(p[0]);else{o.pts=p.map(r);if(doors.length)o.doors=doors.map(d=>({...d,at:r(d.at)}))}commit();end();toast("সেভ হয়েছে।")};
+  $("#fin").onclick=()=>{undo.push(before);const r=q=>q.map(v=>+v.toFixed(6));if(o.boundary)D.campus=p.map(r);else if(one)o.at=r(p[0]);else{if(area){const l=polys(o);l[part]=p.map(r);setPolys(o,l)}else o.pts=p.map(r);if(doors.length)o.doors=doors.map(d=>({...d,at:r(d.at)}))}commit();end();toast("সেভ হয়েছে।")};
   paint()}
 
 /* --- প্রবেশপথ ও দুই ভাগ --- */
-function tapMode(m,title,txt,cb,back){mode=m;draft=[];layDraft.clearLayers();onTap=cb;show(`<h2>${title}</h2><p class="mute">${txt}</p><div class="row"><button class="b d" id="can">বাতিল</button></div>`);$("#can").onclick=()=>{cancelDraft();editItem(back)}}
+function tapMode(m,title,txt,cb,back){mode=m;draft=[];layDraft.clearLayers();onTap=cb;show(`<h2>${title}</h2><p class="mute">${txt}</p><div class="row"><button class="b d" id="can">বাতিল</button></div>`);$("#can").onclick=()=>{cancelDraft();back?editItem(back):menu()}}
 let onTap=null;
-function edge(o,at){const p=xy(at),q=o.pts.map(xy);let b=null;q.forEach((a,i)=>{const n=nearest(p,a,q[(i+1)%q.length]);if(!b||n.d<b.d)b=n});return{at:ll(b.q).map(v=>+v.toFixed(6)),d:b.d}}
-function doorAt(o,i){tapMode("door","প্রবেশপথ কোথায়?","ভবনের যে পাশে গেট, দেয়ালের সেখানে ট্যাপ করুন।",p=>{const e=edge(o,p);if(e.d>25)return toast("ভবনের দেয়ালের কাছে ট্যাপ করুন।");snap();o.doors=o.doors||[];if(i<0){o.doors.push({name:"গেট "+bn(o.doors.length+1),dept:"",at:e.at});i=o.doors.length-1}else o.doors[i].at=e.at;commit();cancelDraft();editItem(o);const f=$("#dd"+i);if(f){f.focus();f.scrollIntoView({block:"center"})}},o);fitTo(o.pts,20.5)}
+function edge(o,at){const p=xy(at);let b=null;polys(o).forEach(l=>{const q=l.map(xy);q.forEach((a,i)=>{const n=nearest(p,a,q[(i+1)%q.length]);if(!b||n.d<b.d)b=n})});return{at:ll(b.q).map(v=>+v.toFixed(6)),d:b.d}}
+function doorAt(o,i){const any=!o;tapMode("door","গেট কোথায়?",any?"যে ভবন বা হলের গেট, তার দেয়ালে ট্যাপ করুন।":"ভবনের যে পাশে গেট, দেয়ালের সেখানে ট্যাপ করুন।",p=>{
+    if(any){let m=null;D.areas.forEach(a=>{if(FLAT.includes(a.cat))return;const e=edge(a,p);if(!m||e.d<m.d)m={a,d:e.d}});if(!m||m.d>15)return toast("ভবনের দেয়ালের কাছে ট্যাপ করুন।");o=m.a}
+    const e=edge(o,p);if(e.d>25)return toast("ভবনের দেয়ালের কাছে ট্যাপ করুন।");snap();o.doors=o.doors||[];if(i<0){o.doors.push({name:"গেট "+bn(o.doors.length+1),dept:"",at:e.at});i=o.doors.length-1}else o.doors[i].at=e.at;
+    commit();cancelDraft();editItem(o);const f=$("#dn"+i);if(f){f.focus();f.scrollIntoView({block:"center"})}toast("গেট বসেছে। নাম দিন।")},o);
+  if(!any)fitTo(polys(o).flat(),20.5);else if(map.getZoom()<19)toast("বড় করে (জুম করে) ট্যাপ করলে ঠিক জায়গায় বসবে।")}
+const inside=(at,pts)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[0]>at[0])!==(b[0]>at[0])&&at[1]<(b[1]-a[1])*(at[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c};
+// কয়েকটি ভবন জুড়ে এক নাম
+function join(o){const pickd=new Set();const paint=()=>{layDraft.clearLayers();[o,...pickd].forEach(a=>polys(a).forEach(q=>L.polygon(q,{pane:"routep",color:a===o?"#0b5d4e":"#c2410c",weight:4,fillOpacity:.3,interactive:false}).addTo(layDraft)));$("#jt").textContent=pickd.size?bn(pickd.size)+"টি ভবন বাছা হয়েছে":"এখনো কোনো ভবন বাছা হয়নি"};
+  mode="join";onTap=p=>{const a=D.areas.find(a=>a!==o&&!FLAT.includes(a.cat)&&polys(a).some(q=>inside(p,q)));if(!a){if(!polys(o).some(q=>inside(p,q)))toast("এখানে আঁকা ভবন নেই। আগে ভবনটি এঁকে নিন।");return}pickd.has(a)?pickd.delete(a):pickd.add(a);paint()};
+  show(`<h2>${esc(o.name)}</h2><p>এই নামের বাকি ভবনগুলোতে একটি একটি করে ট্যাপ করুন। আবার ট্যাপ করলে বাদ যাবে।</p><p class="mute" id="jt"></p><div class="row"><button class="b p" id="fin">জুড়ে দিন</button><button class="b d" id="can">বাতিল</button></div>`);
+  $("#can").onclick=()=>{cancelDraft();editItem(o)};
+  $("#fin").onclick=()=>{if(!pickd.size)return toast("কমপক্ষে একটি ভবনে ট্যাপ করুন।");snap();const l=polys(o);pickd.forEach(a=>{l.push(...polys(a));if(a.doors)o.doors=(o.doors||[]).concat(a.doors);if(a.info)o.info=[o.info,a.info].filter(Boolean).join("\n")});setPolys(o,l);D.areas=D.areas.filter(a=>!pickd.has(a));commit();cancelDraft();editItem(o);toast(bn(l.length)+"টি ভবন এখন এক নামে।")};
+  fitTo(polys(o).flat(),18.5);paint()}
+// হাতে আঁকা ভবনের কোনা সমকোণ করা
+function square(pts,maxDeg,maxMove){let q=pts.map(xy);const n0=q.length;if(n0<4)return null;let c=0,s=0;q.forEach((a,i)=>{const b=q[(i+1)%q.length],l=dist(a,b),t=4*Math.atan2(b[1]-a[1],b[0]-a[0]);c+=l*Math.cos(t);s+=l*Math.sin(t)});
+  const T=Math.atan2(s,c)/4,R=(p,t)=>[p[0]*Math.cos(t)-p[1]*Math.sin(t),p[0]*Math.sin(t)+p[1]*Math.cos(t)];q=q.map(p=>R(p,-T));let ok=true;
+  const ty=()=>q.map((a,i)=>{const b=q[(i+1)%q.length],g=Math.abs(Math.atan2(b[1]-a[1],b[0]-a[0]))*180/Math.PI,h=Math.min(g,180-g);if(Math.min(h,90-h)>maxDeg)ok=false;return h<45?"h":"v"});
+  let k=ty();for(let i=0;i<q.length&&q.length>4;){const m=q.length;if(k[i]===k[(i+m-1)%m]){q.splice(i,1);k=ty();i=0}else i++}
+  if(!ok||q.length%2||k.some((x,i)=>x===k[(i+1)%k.length]))return null;const m=q.length,at=q.map((a,i)=>{const b=q[(i+1)%m];return k[i]==="h"?(a[1]+b[1])/2:(a[0]+b[0])/2});
+  const r=q.map((p,i)=>{const e=(i+m-1)%m;return k[i]==="h"?[at[e],at[i]]:[at[i],at[e]]});if(r.some((p,i)=>dist(p,q[i])>maxMove))return null;return r.map(p=>ll(R(p,T)).map(v=>+v.toFixed(6)))}
 function cutPoly(pts,a,b){const q=pts.map(xy),s=xy(a),e=xy(b),dx=e[0]-s[0],dy=e[1]-s[1],side=p=>dx*(p[1]-s[1])-dy*(p[0]-s[0]),X=[];
   q.forEach((p,i)=>{const n=q[(i+1)%q.length],u=side(p),v=side(n);if((u>=0)!==(v>=0)){const t=u/(u-v);X.push({i,p:[p[0]+(n[0]-p[0])*t,p[1]+(n[1]-p[1])*t]})}});
   if(X.length!==2)return null;const[m,n]=X,one=[m.p,...q.slice(m.i+1,n.i+1),n.p],two=[n.p,...q.slice(n.i+1),...q.slice(0,m.i+1),m.p];return[one,two].map(l=>l.map(p=>ll(p).map(v=>+v.toFixed(6))))}
@@ -444,17 +489,17 @@ document.addEventListener("visibilitychange",async()=>{if(mode==="walk"&&!docume
 function walkFix(){if(pos.acc>25){walkInfo();return}const l=draft[draft.length-1];if(!l||dist(xy(l),xy(pos.at))>=3){draft.push(pos.at);drawDraft();map.panTo(pos.at)}walkInfo()}
 function walkInfo(){if(!$("#wd"))return;const s=Math.floor((Date.now()-t0)/1000);$("#wd").textContent=meters(len(draft))+" · "+bn(Math.floor(s/60))+":"+bn(String(s%60).padStart(2,"0"));
   if(pos)$("#wi").textContent="GPS ±"+bn(Math.round(pos.acc))+" মিটার"+(pos.acc>25?", দুর্বল। খোলা জায়গায় যান।":", ঠিক আছে")}
-function addPoint(l){const p=[+l.lat.toFixed(6),+l.lng.toFixed(6)];if(mode==="door"||mode==="split")return onTap(p);if(!["road","area","point"].includes(mode))return;if(mode==="point")draft=[p];else draft.push(p);drawDraft()}
+function addPoint(l){const p=[+l.lat.toFixed(6),+l.lng.toFixed(6)];if(mode==="door"||mode==="split"||mode==="join")return onTap(p);if(!["road","area","point"].includes(mode))return;if(mode==="point")draft=[p];else draft.push(p);drawDraft()}
 map.on("click",e=>{if(mode)addPoint(e.latlng)});
-function drawDraft(){layDraft.clearLayers();if(draft.length>1)(mode==="area"?L.polygon:L.polyline)(draft,{pane:"routep",color:"#c2410c",weight:5,interactive:false}).addTo(layDraft);
+function drawDraft(){layDraft.clearLayers();if(draft.length>1)(mode==="area"?L.polygon:L.polyline)(draft,{pane:"routep",color:"#c2410c",weight:4,fillColor:FILL.building,fillOpacity:.8,interactive:false,fill:mode==="area"}).addTo(layDraft);
   (mode==="walk"?draft.slice(-1):draft).forEach(p=>L.circleMarker(p,{pane:"routep",radius:5,color:"#c2410c",weight:3,fillColor:"#fff",fillOpacity:1,interactive:false}).addTo(layDraft))}
 // GPS-এর ছোট কাঁপুনি বাদ দিয়ে রোড সোজা করা
 function smooth(pts,tol){const q=pts.map(xy),keep=new Set([0,q.length-1]);(function f(a,b){let m=0,k=-1;for(let i=a+1;i<b;i++){const d=nearest(q[i],q[a],q[b]).d;if(d>m){m=d;k=i}}if(m>tol){keep.add(k);f(a,k);f(k,b)}})(0,q.length-1);return[...keep].sort((a,b)=>a-b).map(i=>pts[i].map(v=>+v.toFixed(6)))}
 function finish(){const need=mode==="area"?3:mode==="point"?1:2;if(draft.length<need){toast(mode==="walk"?"এখনো রোড রেকর্ড হয়নি। আরও একটু হাঁটুন।":"কমপক্ষে "+bn(need)+"টি বিন্দু দিন।");return}
   const m=mode,pts=m==="walk"?smooth(draft,2.5):draft.slice();snap();let o;
-  if(m==="area")D.areas.push(o={name:"নতুন ভবন",cat:"building",pts});else if(m==="point")D.points.push(o={name:"নতুন গেট",cat:"gate",at:pts[0]});else D.roads.push(o={name:"নতুন রোড",type:"main",...(m==="walk"?{user:1}:{}),pts});
+  if(m==="area")D.areas.push(o={name:"নতুন ভবন",cat:"building",pts:square(pts,20,3)||pts});else if(m==="point")D.points.push(o={name:"নতুন গেট",cat:"gate",at:pts[0]});else D.roads.push(o={name:"নতুন রোড",type:"main",...(m==="walk"?{user:1}:{}),pts});
   commit();cancelDraft();editItem(o);$("#nm").select();toast("যোগ হয়েছে। এখন নাম ও ধরন দিন।")}
-function exportFile(){const arr=l=>"[\n"+l.map(x=>JSON.stringify(x)).join(",\n")+"\n]",t=`{"version":2,\n"campus":${JSON.stringify(D.campus)},\n"roads":${arr(D.roads)},\n"areas":${arr(D.areas)},\n"points":${arr(D.points)}\n}`;
+function exportFile(){D.stamp=Date.now();LS.set("bmc-draft",D);const arr=l=>"[\n"+l.map(x=>JSON.stringify(x)).join(",\n")+"\n]",t=`{"version":2,"stamp":${D.stamp},\n"campus":${JSON.stringify(D.campus)},\n"roads":${arr(D.roads)},\n"areas":${arr(D.areas)},\n"points":${arr(D.points)}\n}`;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="map-data.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);LS.set("bmc-pending",null);menu()}
 
 /* ========== সার্চ ও ধরন ========== */
@@ -474,7 +519,7 @@ $("#q").oninput=results;map.on("click",()=>{$("#results").hidden=true;setCat("")
 async function loadFile(){try{const r=await fetch("map-data.json",{cache:"no-cache"});if(r.ok)return clean(await r.json())}catch(e){}return clean(DEFAULT)}
 (async()=>{
   D=await loadFile();
-  if(EDIT){document.body.classList.add("ed");const d=LS.get("bmc-draft");if(d)try{D=clean(d)}catch(e){}
+  if(EDIT){document.body.classList.add("ed");const d=LS.get("bmc-draft");if(d)try{const mineD=clean(d);if(D.stamp>mineD.stamp&&confirm("GitHub-এ নতুন ম্যাপ ফাইল আছে। সেটি দিয়ে এডিট শুরু করবেন?\n\nOK দিলে এই ফোনের পুরোনো এডিট বদলে নতুন ফাইল আসবে।")){undo.push(JSON.stringify(mineD));LS.set("bmc-draft",null);LS.set("bmc-pending",null)}else D=mineD}catch(e){}
     const old=LS.get("bmc-map");if(Array.isArray(old)&&old.length){old.forEach(m=>m.kind==="road"?D.roads.push({name:m.name,type:m.type,user:1,pts:m.pts}):m.kind==="area"?D.areas.push({name:m.name,cat:m.cat,pts:m.pts}):D.points.push({name:m.name,cat:m.cat,at:m.at}));D=clean(D);if(LS.set("bmc-draft",D)){LS.set("bmc-map",null);LS.set("bmc-pending",old.length)}}}
   map.fitBounds(D.campus,{paddingTopLeft:[10,110],paddingBottomRight:[10,20]});draw();map.fire("zoomend");
   if(EDIT)toast("বদলাতে ভবন, রোড বা গেটে চাপুন। নতুন যোগ করতে এডিট মেনু।");
