@@ -69,7 +69,15 @@ label.ck{display:flex;gap:8px;align-items:center;font-weight:400}
 .gt.pk{border-color:#a4510b}
 .gt.ct{border-color:#7a3b8f}
 .z-far .dr,.z-far .lb.door{visibility:hidden}
-.dr{background:#fff;border:3px solid #1d4ed8;border-radius:4px}
+.dr,.dg{display:grid;place-items:center;background:#1d4ed8;color:#fff;border:2px solid #fff;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.dr svg{width:15px;height:15px}
+.busy .dr{pointer-events:none;opacity:.5}
+.dg{border-radius:10px;background:#1d4ed8}
+.dg svg{width:22px;height:22px}
+.dg.on{background:#b42318}
+.gi{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#1d4ed8;color:#fff;vertical-align:middle;margin-right:8px}
+.gi svg{width:16px;height:16px}
+#results .sub{padding-left:26px}
 .lb.door{color:#1d3f9c}
 .h{display:grid;place-items:center}
 .h:before{content:"";width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #c2410c;box-shadow:0 1px 4px rgba(0,0,0,.4)}
@@ -107,7 +115,7 @@ textarea.f{height:auto;padding:8px 10px;line-height:1.5}
 <script>
 /* ========== ম্যাপের শুরুর তথ্য ==========
    আসল তথ্য থাকে map-data.json ফাইলে। সেটি না পেলে নিচেরটি দেখায়। */
-const DEFAULT={"version":2,"stamp":1798459934847,
+const DEFAULT={"version":2,"stamp":0,
 "campus":[[22.712851,90.353794],[22.712755,90.354427],[22.712681,90.355013],[22.71258,90.355692],[22.712424,90.356514],[22.712292,90.357124],[22.712143,90.357958],[22.711761,90.357861],[22.71139,90.35778],[22.710594,90.357769],[22.710011,90.357746],[22.710159,90.356768],[22.709798,90.356739],[22.709878,90.354909],[22.709875,90.354905],[22.709718,90.354899],[22.709713,90.354324],[22.709039,90.354278],[22.709045,90.353898],[22.709161,90.353041],[22.709496,90.353064],[22.709517,90.352632],[22.710262,90.352781],[22.710686,90.352988],[22.711005,90.353023],[22.711471,90.353011],[22.711456,90.353523],[22.712532,90.353575],[22.712522,90.353748]],
 "roads":[
 {"name":"বি. এম. কলেজ রোড","type":"public","pts":[[22.713456,90.351182],[22.713259,90.351723],[22.713164,90.352758],[22.713036,90.353449],[22.712824,90.354461],[22.71266,90.355692],[22.712345,90.357124],[22.712159,90.358016],[22.712,90.359195],[22.711735,90.360317]]},
@@ -232,13 +240,19 @@ const CATS={gate:"গেট",pocketgate:"পকেট গেট",building:"ভ�
 const FILL={building:"#e2cfbb",admin:"#e9c9a0",library:"#e6c7d3",mosque:"#c9d9b4",canteen:"#f3cf9b",culture:"#dccbe8",org:"#cfd6ea",hall:"#d9c3b4",girlshall:"#d9c3b4",pond:"#a7d3e2",field:"#cbe6bd",garden:"#b6d9a4",unknown:"#dcdad5"};
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4200)}
 const polys=o=>[o.pts,...(o.more||[])], isHall=o=>o.cat==="hall"||o.cat==="girlshall";
+const GATE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5M3 12h11M10 7.500l4.500 4.500-4.500 4.500"/></svg>';
+// গেটের নাম না থাকলে ভবনের কোন পাশে তা দেখে নাম হয়
+function sideOf(a,d){let l=null;polys(a).forEach(q=>{const c=center(q),m=dist(xy(c),xy(d.at));if(!l||m<l.m)l={m,c,q}});const q=l.q.map(xy),p=xy(d.at);let b=null;q.forEach((u,i)=>{const v=q[(i+1)%q.length],n=nearest(p,u,v);if(!b||n.d<b.d)b={...n,u,v}});
+  let nx=b.v[1]-b.u[1],ny=b.u[0]-b.v[0];const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;if(inside(ll([b.q[0]+nx*.5,b.q[1]+ny*.5]),l.q)){nx=-nx;ny=-ny}   // দেয়াল থেকে বাইরের দিক
+  return Math.abs(nx)>Math.abs(ny)?(nx>0?"পূর্ব":"পশ্চিম"):(ny>0?"উত্তর":"দক্ষিণ")}
+function gateLabel(a,d){if(d.dept||d.name)return d.dept||d.name;const s=sideOf(a,d),same=a.doors.filter(x=>!x.dept&&!x.name&&sideOf(a,x)===s);return s+" পাশের গেট"+(same.length>1?" ("+bn(same.indexOf(d)+1)+")":"")}
 const clone=o=>JSON.parse(JSON.stringify(o));
 // ফাইল থেকে আসা তথ্য যাচাই: ভুল জিনিস বাদ যায়
 function clean(d){const pt=p=>Array.isArray(p)&&p.length>1&&isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180?[+(+p[0]).toFixed(6),+(+p[1]).toFixed(6)]:null,pts=a=>(Array.isArray(a)?a:[]).map(pt).filter(Boolean),st=v=>v==null?"":String(v).slice(0,600);
   if(!d||!Array.isArray(d.roads)||!Array.isArray(d.areas)||!Array.isArray(d.points))throw Error("bad");
   const o={version:2,stamp:+d.stamp||0,campus:pts(d.campus)};if(o.campus.length<3)o.campus=clone(DEFAULT.campus);
   o.roads=d.roads.map(r=>({name:st(r.name),type:RT[r.type]?r.type:"main",...(r.user?{user:1}:{}),pts:pts(r.pts)})).filter(r=>r.pts.length>1);
-  o.areas=d.areas.map(a=>{const q={name:st(a.name),cat:CATS[a.cat]?a.cat:"building"};if(a.short)q.short=st(a.short);if(a.info)q.info=st(a.info);const dd=(Array.isArray(a.doors)?a.doors:[]).map(x=>({name:st(x.name),dept:st(x.dept),at:pt(x.at)})).filter(x=>x.at);if(dd.length)q.doors=dd;q.pts=pts(a.pts);const mo=(Array.isArray(a.more)?a.more:[]).map(pts).filter(p=>p.length>2);if(mo.length)q.more=mo;if(q.cat==="unknown"&&q.name&&!/^অচেনা ভবন/.test(q.name))q.cat="building";return q}).filter(a=>a.pts.length>2);
+  o.areas=d.areas.map(a=>{const q={name:st(a.name),cat:CATS[a.cat]?a.cat:"building"};if(a.short)q.short=st(a.short);if(a.info)q.info=st(a.info);const dd=(Array.isArray(a.doors)?a.doors:[]).map(x=>({name:/^গেট\s*[০-৯0-9]+$/.test(st(x.name).trim())?"":st(x.name),dept:st(x.dept),at:pt(x.at)})).filter(x=>x.at);if(dd.length)q.doors=dd;q.pts=pts(a.pts);const mo=(Array.isArray(a.more)?a.more:[]).map(pts).filter(p=>p.length>2);if(mo.length)q.more=mo;if(q.cat==="unknown"&&q.name&&!/^অচেনা ভবন/.test(q.name))q.cat="building";return q}).filter(a=>a.pts.length>2);
   o.points=d.points.map(p=>({name:st(p.name),cat:CATS[p.cat]?p.cat:"culture",...(p.short?{short:st(p.short)}:{}),at:pt(p.at)})).filter(p=>p.at);return o}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const RT={main:"ক্যাম্পাসের রোড",pocket:"পকেট রোড",hall:"হলের ভেতরের রোড",public:"বাইরের রোড"};
@@ -279,8 +293,9 @@ function route(from,to){
 /* ========== ম্যাপ আঁকা ========== */
 const map=L.map("map",{zoomControl:false,maxZoom:21,minZoom:14,zoomSnap:.25});
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxNativeZoom:19,maxZoom:21,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+map.createPane("gate").style.zIndex=660;   // গেটের আইকন নামের উপরে থাকে
 ["base","road","build","routep"].forEach((n,i)=>map.createPane(n).style.zIndex=[401,410,420,430][i]);
-const [layCampus,layRoad,layPlace,layRoute,layJoin,layDraft]=Array.from({length:6},()=>L.layerGroup().addTo(map));
+const [layCampus,layRoad,layPlace,layRoute,layJoin,layDraft,layGate]=Array.from({length:7},()=>L.layerGroup().addTo(map));
 let PLACES=[];
 const center=pts=>{let A=0,x=0,y=0;const o=pts[0];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],ax=a[0]-o[0],ay=a[1]-o[1],bx=b[0]-o[0],by=b[1]-o[1],f=ax*by-bx*ay;A+=f;x+=(ax+bx)*f;y+=(ay+by)*f}return A?[o[0]+x/(3*A),o[1]+y/(3*A)]:o};
 const FLAT=["pond","field","garden"];
@@ -296,8 +311,9 @@ function draw(){
     all.forEach((q,k)=>{const l=L.polygon(q,{pane:flat?"base":"build",color:flat?FILL[a.cat]:editing?"#5e4632":"#a48f7a",weight:editing?2:1,fillColor:FILL[a.cat]||"#ddd",fillOpacity:op(flat)}).addTo(layPlace).on("click",()=>pick(o));
       if(k===main)l.bindTooltip(esc(a.short||a.name),{permanent:true,direction:"center",className:"lb "+a.cat,interactive:false,opacity:a.cat==="unknown"&&!editing?0:1})});
     PLACES.push(o);
-    (a.doors||[]).forEach(d=>{const q={name:d.dept||(isHall(a)?(a.short||a.name)+", ":"")+(d.name||"গেট"),lab:d.dept||d.name||"গেট",cat:"door",at:d.at,door:d,of:a,ofPlace:o};
-      L.marker(d.at,{icon:L.divIcon({className:"dr",iconSize:[14,14]}),title:q.name,alt:q.name}).addTo(layPlace).on("click",()=>pick(editing?o:q)).bindTooltip(esc(q.lab),{permanent:true,direction:"bottom",offset:[0,4],className:"lb door",interactive:false});PLACES.push(q)})});
+    (a.doors||[]).forEach(d=>{const lab=gateLabel(a,d),q={name:d.dept||(a.short||a.name)+", "+lab,lab,cat:"door",at:d.at,door:d,of:a,ofPlace:o};
+      const m=L.marker(d.at,{pane:"gate",icon:L.divIcon({className:"dr",html:GATE,iconSize:[24,24]}),title:q.name,alt:q.name}).addTo(layPlace).on("click",()=>pick(editing?o:q));
+      if(d.dept)m.bindTooltip(esc(d.dept),{permanent:true,direction:"bottom",offset:[0,8],className:"lb door",interactive:false});PLACES.push(q)})});
   D.points.forEach(p=>{const o={...p,src:p},k=p.cat==="gate"?"":p.cat==="pocketgate"?" pk":" ct";
     L.marker(p.at,{icon:L.divIcon({className:"gt"+k,iconSize:[18,18]}),title:p.name,alt:p.name}).addTo(layPlace).on("click",()=>pick(o)).bindTooltip(esc(p.short||p.name),{permanent:true,direction:"bottom",offset:[0,6],className:"lb",interactive:false});PLACES.push(o)});
   rebuild();showJoins();
@@ -305,13 +321,15 @@ function draw(){
 function showJoins(){layJoin.clearLayers();if(!editing)return;
   G.joins.forEach(p=>L.circleMarker(ll(p),{pane:"routep",radius:5,color:"#fff",weight:2,fillColor:"#0b5d4e",fillOpacity:1,interactive:false}).addTo(layJoin));
   G.deads.forEach(p=>L.circleMarker(ll(p),{pane:"routep",radius:6,color:"#b42318",weight:3,fillColor:"#fff",fillOpacity:1,interactive:false}).addTo(layJoin))}
-map.on("zoomend",()=>{const c=map.getContainer().classList;c.toggle("z-low",map.getZoom()<18);c.toggle("z-far",map.getZoom()<19.25)});
+map.on("zoomend",()=>{const c=map.getContainer().classList;c.toggle("z-low",map.getZoom()<18);c.toggle("z-far",map.getZoom()<18.75)});
 
 /* ========== নিচের প্যানেল ========== */
 const sheet=$("#sheet");
 function show(html){sheet.innerHTML=html;sheet.hidden=false;document.body.classList.toggle("busy",!!mode&&EDIT);sheet.scrollTop=0;const c=sheet.querySelector(".x");if(c)c.onclick=close;fit()}
 function fit(){document.documentElement.style.setProperty("--sheet",sheet.hidden||innerWidth>=760?"0px":sheet.offsetHeight+"px")}
-function close(){sheet.hidden=true;layRoute.clearLayers();dest=null;fit()}
+function close(){sheet.hidden=true;layRoute.clearLayers();layGate.clearLayers();dest=null;fit()}
+// বাছাই করা ভবনের সব গেট বড় আইকনে দেখায়; আইকনে চাপলে সেই গেট বাছাই হয়
+function showGates(o,on,tap){layGate.clearLayers();const b=o.of?o.ofPlace:o;PLACES.filter(p=>p.door&&p.ofPlace===b).forEach(p=>L.marker(p.at,{pane:"gate",icon:L.divIcon({className:"dg"+(p.door===on?" on":""),html:GATE,iconSize:[36,36]}),title:p.name,alt:p.name,zIndexOffset:800}).addTo(layGate).on("click",()=>tap(p)))}
 addEventListener("resize",fit);
 const head=(t,s="")=>`<div class="head"><div><h2>${esc(t)}</h2>${s?`<p class="mute">${s}</p>`:""}</div><button class="x" aria-label="বন্ধ করুন">×</button></div>`;
 const pad=()=>innerWidth>=760?{paddingTopLeft:[440,EDIT?80:60],paddingBottomRight:[40,40]}:{paddingTopLeft:[30,EDIT?mode?75:180:130],paddingBottomRight:[30,sheet.offsetHeight+30]};
@@ -321,33 +339,38 @@ function pick(o){if(mode){if(!o.pts&&mode!=="form"&&mode!=="geo")addPoint(L.latL
 function place(o){
   layRoute.clearLayers();dest=null;
   const hall=o.cat==="hall"||o.cat==="girlshall",un=o.cat==="unknown",doors=o.doors||[];
-  show(head(un?"নাম যোগ হয়নি":o.name,o.of?"ভবনের গেট, "+esc(o.of.name)+(o.door.dept&&o.door.name?", "+esc(o.door.name):""):CATS[o.cat]||"")
+  show(head(un?"নাম যোগ হয়নি":o.name,o.of?(isHall(o.of)?"হলের গেট":"ভবনের গেট")+", "+esc(o.of.name)+(o.door.dept&&o.door.name?", "+esc(o.door.name):""):CATS[o.cat]||"")
    +(hall?`<div class="note">নিরাপত্তার জন্য হলের ভেতরের তথ্য দেওয়া হয় না।</div>`:"")
    +`<div class="row"><button class="b p" id="go">পথ দেখুন</button>${o.of?`<button class="b" id="up">পুরো ভবন</button>`:""}</div>`
-   +(doors.length?`<h3>${hall?"হলের গেট":"ভবনের গেট"}</h3><ul class="list">${doors.map((d,i)=>`<li><span><b>${esc(d.dept||d.name)}</b>${d.dept&&d.name?`<br><span class="mute">${esc(d.name)}</span>`:""}</span><button class="b" data-d="${i}">পথ</button></li>`).join("")}</ul>`:"")
+   +(doors.length?`<h3>${hall?"হলের গেট":"ভবনের গেট"}</h3>${doors.length>1?'<p class="mute">যে গেটে যেতে চান, সেটি বা ম্যাপের নীল আইকনটি চাপুন</p>':""}<ul class="list">${doors.map((d,i)=>`<li><span><span class="gi">${GATE}</span><b>${esc(gateLabel(o.src,d))}</b>${d.dept&&d.name?` <span class="mute">${esc(d.name)}</span>`:""}</span><button class="b" data-d="${i}">পথ</button></li>`).join("")}</ul>`:"")
    +(o.info&&!hall?`<h3>তলা ও বিভাগ</h3><ul class="list">${o.info.split("\n").filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""));
+  showGates(o,o.door,p=>place(p));
   $("#go").onclick=()=>directions(o);if($("#up"))$("#up").onclick=()=>place(o.ofPlace);
   sheet.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>directions(PLACES.find(p=>p.door===o.doors[+b.dataset.d])));
   fit();layRoute.clearLayers();if((o.more||[]).length)polys(o).forEach(q=>L.polygon(q,{pane:"routep",color:"#0b5d4e",weight:3,fill:false,interactive:false}).addTo(layRoute));map.fitBounds(L.latLngBounds(o.pts?polys(o).flat():[o.at]),{...pad(),maxZoom:19.5})}
 
 /* ========== পথ দেখানো ========== */
-let dest=null,startSel="g0";
-function directions(o){dest=o;if(pos&&inCampus())startSel="me";
+let dest=null,startSel="g0",viaDoor=null;
+function directions(o){
+  // গেট বাছাই করলে ভবনটিই গন্তব্য, গেটটি আগে থেকে বাছাই থাকে
+  viaDoor=o.door||null;if(o.of)o=o.ofPlace;dest=o;const drs=o.doors||[],hallD=isHall(o);if(pos&&inCampus())startSel="me";
   const opts=PLACES.map((p,i)=>[p,i]).filter(([p])=>p.cat!=="unknown"&&p!==o).sort((a,b)=>(b[0].cat==="gate")-(a[0].cat==="gate"));
   if(startSel==="g0"||!(startSel==="me"||opts.some(x=>String(x[1])===startSel)))startSel=String(opts[0][1]);
-  show(head(o.name,"গন্তব্য")+`<label for="from">কোথা থেকে যাবেন</label><select id="from" class="f"><option value="me">আমার লাইভ লোকেশন</option>${opts.map(([p,i])=>`<option value="${i}">${esc(p.name+(p.of?" ("+(p.of.short||p.of.name)+")":""))}</option>`).join("")}</select><p class="big" id="rt"></p><p class="mute" id="rs"></p><label class="ck"><input type="checkbox" id="uh"${useHall?" checked":""}> হলের ভেতরের রোডও ব্যবহার করুন</label>`);
+  show(head(o.name,"গন্তব্য")+`<label for="from">কোথা থেকে যাবেন</label><select id="from" class="f"><option value="me">আমার লাইভ লোকেশন</option>${opts.map(([p,i])=>`<option value="${i}">${esc(p.name+(p.of?" ("+(p.of.short||p.of.name)+")":""))}</option>`).join("")}</select>${drs.length>1?`<label for="vd">${hallD?"হলের কোন গেট":"ভবনের কোন গেট"}</label><select id="vd" class="f"><option value="-1">সবচেয়ে কাছের গেট</option>${drs.map((d,i)=>`<option value="${i}">${esc(gateLabel(o.src,d))}</option>`).join("")}</select>`:""}<p class="big" id="rt"></p><p class="mute" id="rs"></p><label class="ck"><input type="checkbox" id="uh"${useHall?" checked":""}> হলের ভেতরের রোডও ব্যবহার করুন</label>`);
+  if($("#vd")){$("#vd").value=String(drs.findIndex(d=>d===viaDoor));$("#vd").onchange=e=>{viaDoor=drs[+e.target.value]||null;drawRoute(true)}}
   $("#from").value=startSel;$("#from").onchange=e=>{startSel=e.target.value;if(startSel==="me"&&!pos)startGPS();drawRoute(true)};
   $("#uh").onchange=e=>{useHall=e.target.checked;rebuild();drawRoute(true)};drawRoute(true)}
 function drawRoute(zoom){if(!dest||!$("#rt"))return;layRoute.clearLayers();
   const from=startSel==="me"?pos&&pos.at:PLACES[+startSel].at;
   if(!from){$("#rt").textContent="লোকেশন খোঁজা হচ্ছে…";$("#rs").textContent="মোবাইলের Location চালু রাখুন ও অনুমতি দিন।";fit();return}
   // কয়েকটি প্রবেশপথ থাকলে সবচেয়ে কাছেরটি
-  let r=null,end=dest.at,via="";(dest.doors&&dest.doors.length?dest.doors:(dest.spots||[dest.at]).map(at=>({at}))).forEach(d=>{const q=route(from,d.at);if(q&&(!r||q.m<r.m)){r=q;end=d.at;via=d.dept||d.name||""}});if(!r){$("#rt").textContent="পথ পাওয়া যায়নি";$("#rs").textContent="মাঝের কোনো রোড জোড়া লাগেনি।";fit();return}
+  let r=null,end=dest.at,via="",door=null;(viaDoor?[viaDoor]:dest.doors&&dest.doors.length?dest.doors:(dest.spots||[dest.at]).map(at=>({at}))).forEach(d=>{const q=route(from,d.at);if(q&&(!r||q.m<r.m)){r=q;end=d.at;via=d.name!==undefined?gateLabel(dest.src,d):"";door=d.name!==undefined?d:null}});if(!r){$("#rt").textContent="পথ পাওয়া যায়নি";$("#rs").textContent="মাঝের কোনো রোড জোড়া লাগেনি।";fit();return}
   L.polyline(r.path,{pane:"routep",color:"#fff",weight:10,interactive:false}).addTo(layRoute);L.polyline(r.path,{pane:"routep",color:"#1d4ed8",weight:6,interactive:false}).addTo(layRoute);
   [r.head,r.tail].forEach(s=>L.polyline(s,{pane:"routep",color:"#1d4ed8",weight:4,dashArray:"1 8",interactive:false}).addTo(layRoute));
-  L.circleMarker(end,{pane:"routep",radius:8,color:"#fff",weight:3,fillColor:"#b42318",fillOpacity:1,interactive:false}).addTo(layRoute);
+  showGates(dest,door,p=>{viaDoor=p.door;if($("#vd"))$("#vd").value=String((dest.doors||[]).indexOf(p.door));drawRoute(true)});
+  if(!door)L.circleMarker(end,{pane:"routep",radius:8,color:"#fff",weight:3,fillColor:"#b42318",fillOpacity:1,interactive:false}).addTo(layRoute);
   $("#rt").textContent=meters(r.m)+" · হেঁটে "+bn(Math.max(1,Math.round(r.m/WALK/60)))+" মিনিট";
-  $("#rs").textContent=startSel==="me"&&!inCampus()?"আপনি এখন ক্যাম্পাসের বাইরে, তাই হিসাবটি আনুমানিক।":via?"কাছের গেট: "+via:"";
+  $("#rs").textContent=startSel==="me"&&!inCampus()?"আপনি এখন ক্যাম্পাসের বাইরে, তাই হিসাবটি আনুমানিক।":via?(viaDoor?"গেট: ":"সবচেয়ে কাছের গেট: ")+via:"";
   fit();if(zoom)map.fitBounds(L.latLngBounds([...r.path,from,end]),{...pad(),maxZoom:19})}
 
 /* ========== লাইভ লোকেশন ========== */
@@ -375,12 +398,12 @@ const snap=()=>{undo.push(JSON.stringify(D));if(undo.length>40)undo.shift()};
 function commit(){LS.set("bmc-pending",(LS.get("bmc-pending")||0)+1);if(!LS.set("bmc-draft",D))toast("এই ব্রাউজারে সেভ হচ্ছে না। এখনই ফাইল নামিয়ে রাখুন।");draw()}
 $("#survey").onclick=()=>{if(mode)toast("আগে চলতি কাজ শেষ বা বাতিল করুন।");else menu()};
 $("#pv").onclick=()=>{if(mode)return toast("আগে চলতি কাজ শেষ বা বাতিল করুন।");editing=!editing;document.body.classList.toggle("pv",!editing);$("#pv").textContent=editing?"প্রিভিউ":"এডিটে ফিরুন";$("#bt").textContent=editing?"এডিট মোড":"দর্শক যা দেখবে";close();draw()};
-function menu(){layRoute.clearLayers();dest=null;cur=null;const n=LS.get("bmc-pending")||0,un=D.areas.filter(a=>a.cat==="unknown").length;
+function menu(){layRoute.clearLayers();layGate.clearLayers();dest=null;cur=null;const n=LS.get("bmc-pending")||0,un=D.areas.filter(a=>a.cat==="unknown").length;
   show(head("এডিট মেনু","কোনো ভবন, রোড বা গেট বদলাতে সেটিতে চাপুন")
   +`<h3>নতুন যোগ করুন</h3><div class="row"><button class="b p" data-m="area">ভবন বা এরিয়া</button><button class="b p" id="nd">ভবন বা হলের গেট</button><button class="b" data-m="point">ক্যাম্পাসের গেট বা পয়েন্ট</button><button class="b" data-m="road">রোড আঁকুন</button><button class="b" data-m="walk">হেঁটে রোড রেকর্ড</button></div>`
   +`<div class="row"><button class="b" id="un"${undo.length?"":" disabled"}>আগের অবস্থায় ফিরুন</button><button class="b" id="bd">সীমানা ঠিক করুন</button></div>`
   +(un?`<p class="mute">নাম বাকি: ${bn(un)}টি ভবন (ধূসর)</p>`:"")
-  +`<p class="mute">সবুজ গোল = ক্যাম্পাসের গেট, নীল চৌকো = ভবনের গেট<br>সবুজ বিন্দু = রোড জোড়া লেগেছে, লাল গোল = রোডের খোলা মাথা</p>`
+  +`<p class="mute">সবুজ গোল = ক্যাম্পাসের গেট, নীল তীর = ভবন বা হলের গেট<br>সবুজ বিন্দু = রোড জোড়া লেগেছে, লাল গোল = রোডের খোলা মাথা</p>`
   +`<h3>সবার জন্য প্রকাশ</h3><p>${n?`<b>${bn(n)}টি বদল এখনো নামানো হয়নি।</b> `:""}ফাইল নামিয়ে GitHub-এ আপলোড করুন।</p><div class="row"><button class="b p" id="exp">map-data.json নামান</button><button class="b" id="imp">ফাইল খুলুন</button><button class="b d" id="rst">প্রকাশিত ম্যাপে ফিরুন</button></div><input type="file" id="fi" accept=".json,application/json" hidden>`);
   sheet.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>begin(b.dataset.m));
   $("#un").onclick=()=>{D=clean(JSON.parse(undo.pop()));commit();menu()};
@@ -393,13 +416,13 @@ function menu(){layRoute.clearLayers();dest=null;cur=null;const n=LS.get("bmc-pe
 function addOld(d){const f=p=>[p[1],p[0]];d.features.forEach(x=>{const p=x.properties||{},c=x.geometry.coordinates;if(p.kind==="road")D.roads.push({name:p.name,type:p.type,user:1,pts:c.map(f)});else if(p.kind==="area")D.areas.push({name:p.name,cat:p.type,pts:c[0].slice(0,-1).map(f)});else if(p.kind==="point")D.points.push({name:p.name,cat:p.type,at:f(c)})});D=clean(D)}
 
 /* --- একটি ভবন, রোড বা গেট বদলানো --- */
-function editItem(o){cur=o;const k=kindOf(o),bld=k==="area"&&!FLAT.includes(o.cat),hall=isHall(o),np=k==="area"?polys(o).length:1;
+function editItem(o){layGate.clearLayers();cur=o;const k=kindOf(o),bld=k==="area"&&!FLAT.includes(o.cat),hall=isHall(o),np=k==="area"?polys(o).length:1;
   show(head(k==="road"?"রোড":k==="point"?"গেট বা পয়েন্ট":hall?"হল":bld?"ভবন":"এরিয়া",k==="road"?"দৈর্ঘ্য "+meters(len(o.pts)):"")
   +`<label for="nm">নাম</label><input class="f" id="nm" maxlength="120" value="${esc(o.name)}">`
   +(k!=="road"?`<label for="sn">ম্যাপে ছোট নাম (ইচ্ছা হলে)</label><input class="f" id="sn" maxlength="40" value="${esc(o.short||"")}">`:"")
   +`<label for="ty">ধরন</label><select class="f" id="ty">${k==="road"?opts(Object.keys(RT),o.type,RT):opts(k==="point"?PTY:AT,o.cat,CATS)}</select>`
   +(bld&&!hall?`<label for="inf">কোন তলায় কোন বিভাগ (প্রতি লাইনে একটি)</label><textarea class="f" id="inf" rows="3" maxlength="600" placeholder="নিচতলা: ...&#10;২য় তলা: ...">${esc(o.info||"")}</textarea>`:"")
-  +(bld?`<h3>${hall?"হলের গেট":"ভবনের গেট"}</h3>${(o.doors||[]).map((d,i)=>`<div class="door"><label for="dn${i}">গেটের নাম</label><input class="f" id="dn${i}" data-dn="${i}" maxlength="80" value="${esc(d.name)}">${hall?"":`<label for="dd${i}">এই গেটে কোন বিভাগ বা অফিস (থাকলে)</label><input class="f" id="dd${i}" data-dd="${i}" maxlength="120" value="${esc(d.dept)}">`}<div class="row"><button class="b" data-dm="${i}">জায়গা বদলান</button><button class="b d" data-dx="${i}">মুছুন</button></div></div>`).join("")}<div class="row"><button class="b" id="ad">${(o.doors||[]).length?"আরেকটি গেট যোগ করুন":"গেট যোগ করুন"}</button></div>`
+  +(bld?`<h3>${hall?"হলের গেট":"ভবনের গেট"}</h3>${(o.doors||[]).map((d,i)=>`<div class="door"><p><span class="gi">${GATE}</span><b>${esc(gateLabel(o,d))}</b></p><label for="dn${i}">গেটের নাম (না দিলেও চলবে)</label><input class="f" id="dn${i}" data-dn="${i}" maxlength="80" value="${esc(d.name)}">${hall?"":`<label for="dd${i}">এই গেটে কোন বিভাগ বা অফিস (থাকলে)</label><input class="f" id="dd${i}" data-dd="${i}" maxlength="120" value="${esc(d.dept)}">`}<div class="row"><button class="b" data-dm="${i}">জায়গা বদলান</button><button class="b d" data-dx="${i}">মুছুন</button></div></div>`).join("")}<div class="row"><button class="b" id="ad">${(o.doors||[]).length?"আরেকটি গেট যোগ করুন":"গেট যোগ করুন"}</button></div>`
    +`<h3>একই নামে একাধিক ভবন</h3>${np>1?`<p class="mute">${bn(np)}টি ভবন মিলে এই ${hall?"হল":"প্রতিষ্ঠান"}</p><ul class="list">${polys(o).map((_,i)=>`<li><span>ভবন ${bn(i+1)}</span><span><button class="b" data-pg="${i}">সরান বা আকার</button> <button class="b" data-px="${i}">আলাদা করুন</button></span></li>`).join("")}</ul>`:`<p class="mute">কয়েকটি ভবন মিলে একটি হল বা প্রতিষ্ঠান হলে জুড়ে দিন।</p>`}<div class="row"><button class="b" id="jn">আরও ভবন জুড়ুন</button></div>`:"")
   +`<h3>জায়গা ও আকার</h3><div class="row">${np>1?"":`<button class="b" id="ge">${k==="point"?"সরান":"সরান বা আকার বদলান"}</button>`}${k==="area"&&np<2?`<button class="b" id="sp">দুই ভাগ করুন</button>`:""}<button class="b d" id="del">মুছে ফেলুন</button></div><div class="row"><button class="b p" id="ok">হয়েছে</button></div>`);
   const ch=(q,f)=>{const e=$(q);if(e)e.onchange=()=>{snap();f(e.value.trim());commit()}};
@@ -452,8 +475,8 @@ let onTap=null;
 function edge(o,at){const p=xy(at);let b=null;polys(o).forEach(l=>{const q=l.map(xy);q.forEach((a,i)=>{const n=nearest(p,a,q[(i+1)%q.length]);if(!b||n.d<b.d)b=n})});return{at:ll(b.q).map(v=>+v.toFixed(6)),d:b.d}}
 function doorAt(o,i){const any=!o;tapMode("door","গেট কোথায়?",any?"যে ভবন বা হলের গেট, তার দেয়ালে ট্যাপ করুন।":"ভবনের যে পাশে গেট, দেয়ালের সেখানে ট্যাপ করুন।",p=>{
     if(any){let m=null;D.areas.forEach(a=>{if(FLAT.includes(a.cat))return;const e=edge(a,p);if(!m||e.d<m.d)m={a,d:e.d}});if(!m||m.d>15)return toast("ভবনের দেয়ালের কাছে ট্যাপ করুন।");o=m.a}
-    const e=edge(o,p);if(e.d>25)return toast("ভবনের দেয়ালের কাছে ট্যাপ করুন।");snap();o.doors=o.doors||[];if(i<0){o.doors.push({name:"গেট "+bn(o.doors.length+1),dept:"",at:e.at});i=o.doors.length-1}else o.doors[i].at=e.at;
-    commit();cancelDraft();editItem(o);const f=$("#dn"+i);if(f){f.focus();f.scrollIntoView({block:"center"})}toast("গেট বসেছে। নাম দিন।")},o);
+    const e=edge(o,p);if(e.d>25)return toast("ভবনের দেয়ালের কাছে ট্যাপ করুন।");snap();o.doors=o.doors||[];if(i<0){o.doors.push({name:"",dept:"",at:e.at});i=o.doors.length-1}else o.doors[i].at=e.at;
+    commit();cancelDraft();editItem(o);const f=$("#dn"+i);if(f)f.closest(".door").scrollIntoView({block:"start"});toast("গেট বসেছে।")},o);
   if(!any)fitTo(polys(o).flat(),20.5);else if(map.getZoom()<19)toast("বড় করে (জুম করে) ট্যাপ করলে ঠিক জায়গায় বসবে।")}
 const inside=(at,pts)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[0]>at[0])!==(b[0]>at[0])&&at[1]<(b[1]-a[1])*(at[0]-a[0])/(b[0]-a[0])+a[1])c=!c}return c};
 // কয়েকটি ভবন জুড়ে এক নাম
@@ -504,11 +527,11 @@ function exportFile(){D.stamp=Date.now();LS.set("bmc-draft",D);const arr=l=>"[\n
 
 /* ========== সার্চ ও ধরন ========== */
 const norm=s=>s.toLowerCase().normalize("NFC").replace(/য়/g,"য়").replace(/ড়/g,"ড়");
-const EN={gate:"gate",pocketgate:"pocket gate",building:"building bhaban vobon",admin:"admin administrative office",library:"library",mosque:"mosque masjid",canteen:"canteen cafe",culture:"auditorium shaheed minar stage",org:"theatre bank rover club",hall:"hall hostel",girlshall:"girls hall hostel",pond:"pond pukur",field:"field math ground",garden:"garden",unknown:"",door:"gate department"};
+const EN={gate:"gate",pocketgate:"pocket gate",building:"building bhaban vobon",admin:"admin administrative office",library:"library",mosque:"mosque masjid",canteen:"canteen cafe",culture:"auditorium shaheed minar stage",org:"theatre bank rover club",hall:"hall hostel",girlshall:"girls hall hostel",pond:"pond pukur",field:"field math ground",garden:"garden",unknown:"",door:"gate entrance department"};
 let cat="";
 function results(){const q=norm($("#q").value.trim()),r=$("#results");if(!q&&!cat){r.hidden=true;return}
-  const f=PLACES.filter(p=>(editing||p.cat!=="unknown")&&(!cat||p.cat===cat||(cat==="gate"&&p.cat==="pocketgate"))&&q.split(/\s+/).every(w=>norm([p.name,p.short,p.info,p.of&&p.of.name,p.door&&p.door.name,CATS[p.cat],EN[p.cat]].join(" ")).includes(w)));
-  r.innerHTML=f.length?f.map(p=>`<li><button data-i="${PLACES.indexOf(p)}">${esc(p.name)}<small>${esc(p.of?p.of.name:CATS[p.cat])}</small></button></li>`).join(""):"<li><p>কিছু পাওয়া যায়নি। অন্য নামে খুঁজুন।</p></li>";r.hidden=false;
+  const f=PLACES.filter(p=>(editing||p.cat!=="unknown")&&(!cat||p.cat===cat||(cat==="gate"&&p.cat==="pocketgate"))&&q.split(/\s+/).every(w=>norm([p.name,p.short,p.info,p.of&&p.of.name,p.door&&p.door.name,p.of?(isHall(p.of)?"হলের গেট hall gate":"ভবনের গেট"):CATS[p.cat],EN[p.of?p.of.cat:p.cat],p.of&&EN.door].join(" ")).includes(w))).sort((a,b)=>(b.cat==="gate")-(a.cat==="gate"));
+  r.innerHTML=f.length?f.map(p=>`<li><button data-i="${PLACES.indexOf(p)}"${p.of?` class="sub"`:""}>${p.of?`<span class="gi">${GATE}</span>${esc(p.lab)}<small>${esc(p.of.short||p.of.name)}, ${isHall(p.of)?"হলের গেট":"ভবনের গেট"}</small>`:`${esc(p.name)}<small>${CATS[p.cat]}</small>`}</button></li>`).join(""):"<li><p>কিছু পাওয়া যায়নি। অন্য নামে খুঁজুন।</p></li>";r.hidden=false;
   r.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(mode)return toast("আগে আঁকা শেষ বা বাতিল করুন।");r.hidden=true;$("#q").value="";$("#q").blur();setCat("");const o=PLACES[+b.dataset.i];editing?editItem(o.of||o.src):place(o)})}
 function setCat(c){cat=c;document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===c))}
 $("#chips").innerHTML=["gate","building","library","mosque","canteen","pond","field","culture","org",...(EDIT?["unknown"]:[])].map(c=>`<button data-c="${c}" aria-pressed="false">${CATS[c]}</button>`).join("");
